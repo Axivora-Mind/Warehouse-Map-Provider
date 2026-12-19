@@ -301,7 +301,9 @@ describe('security', () => {
   });
 
   test('the server answers /favicon.ico and /favicon.svg with the SVG icon', async () => {
-    for (const u of ['/favicon.ico', '/favicon.svg', '/src/favicon.svg']) { const r = await fetch(srv.base + u); assert.equal(r.status, 200, u); assert.match(r.headers.get('content-type'), /image\/svg\+xml/, u); assert.match(await r.text(), /<svg/, u); }
+    const want = { '/favicon.ico': /image\/x-icon/, '/favicon.svg': /image\/svg\+xml/, '/src/favicon.svg': /image\/svg\+xml/, '/apple-touch-icon.png': /image\/png/, '/src/favicon-32.png': /image\/png/ };
+    for (const u of Object.keys(want)) { const r = await fetch(srv.base + u); assert.equal(r.status, 200, u); assert.match(r.headers.get('content-type'), want[u], u); const b = Buffer.from(await r.arrayBuffer()); assert.ok(b.length > 100, u); }
+    const ico = Buffer.from(await (await fetch(srv.base + '/favicon.ico')).arrayBuffer()); assert.equal(ico.readUInt16LE(2), 1, 'a real .ico file'); assert.ok(ico.readUInt16LE(4) >= 3, 'with several sizes');
   });
 
   test('every page has the security headers', async () => {

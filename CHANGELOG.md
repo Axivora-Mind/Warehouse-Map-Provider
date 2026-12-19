@@ -26,7 +26,7 @@ First public release.
 - Public-folder-only file serving (no path traversal), security headers and CSP, API key for writes, request and unit limits, escaped and numeric live data, optional `HIDE_PHONES`, non-root Docker image, 0 runtime dependencies.
 
 ### Icons
-- Browser tab icon (`src/favicon.svg`) on the documentation, designer, map and console; web manifest for the documentation; `/favicon.ico` served.
+- Browser tab icon on the documentation, designer, map and console: `src/favicon.svg`, plus real `favicon.ico` (16/32/48), PNG and `apple-touch-icon.png` made by `node scripts/make-icons.js`; web manifest for the documentation; `/favicon.ico` served.
 
 ### Hosting
 - Dockerfile, docker-compose, Render blueprint, GitHub Pages, npm and GitHub Packages workflows.

@@ -83,8 +83,9 @@ build({
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warehouse Map Provider - Documentation</title>
 <meta name="description" content="Documentation of the Warehouse Map Provider: an embeddable warehouse map with live vehicles, routes and drive mode.">
+<link rel="icon" href="../src/favicon.ico" sizes="32x32">
 <link rel="icon" href="../src/favicon.svg" type="image/svg+xml">
-<link rel="alternate icon" href="../src/favicon.svg">
+<link rel="apple-touch-icon" href="../src/apple-touch-icon.png">
 <link rel="mask-icon" href="../src/favicon.svg" color="#1a73e8">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#1a73e8">

@@ -44,8 +44,8 @@ describe('package files', () => {
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
     const svg = fs.readFileSync(path.join(root, 'src', 'favicon.svg'), 'utf8'); assert.match(svg, /^<svg[^>]*viewBox/); assert.ok(svg.includes('</svg>'));
     for (const f of ['docs/index.html', 'viewer/index.html', 'viewer/console.html', 'viewer/selftest.html', 'designer/index.html']) {
-      const h = fs.readFileSync(path.join(root, f), 'utf8'); assert.match(h, /rel="icon" href="(\.\.\/)?src\/favicon\.svg"/, f + ' has no icon'); assert.match(h, /name="theme-color"/, f);
+      const h = fs.readFileSync(path.join(root, f), 'utf8'); assert.match(h, /rel="icon" href="(\.\.\/)?src\/favicon\.svg"/, f + ' has no svg icon'); assert.match(h, /rel="icon" href="(\.\.\/)?src\/favicon\.ico"/, f + ' has no ico icon'); assert.match(h, /rel="apple-touch-icon"/, f); assert.match(h, /name="theme-color"/, f);
     }
-    const m = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'site.webmanifest'), 'utf8')); assert.equal(m.icons[0].type, 'image/svg+xml'); assert.equal(m.theme_color, '#1a73e8');
+    const m = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'site.webmanifest'), 'utf8')); assert.ok(m.icons.some(i => i.type === 'image/png' && i.sizes === '192x192')); assert.ok(m.icons.some(i => i.type === 'image/svg+xml')); assert.equal(m.theme_color, '#1a73e8');
   });
 });
