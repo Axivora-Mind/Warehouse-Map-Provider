@@ -1,0 +1,19 @@
+# One-click deploy of the full app (map + live server + designer + docs) on Render.com (free plan):
+#   Render dashboard -> New -> Blueprint -> pick this GitHub repository -> Apply
+# The server needs an API key to listen on the network; Render makes one for you (Environment tab).
+services:
+  - type: web
+    name: warehouse-map
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: API_KEY
+        generateValue: true          # writes (POST) need this key; reading the demo map needs nothing
+      - key: MODE
+        value: demo                  # simulated warehouse; set "external" to show only your own data
+      - key: CORS_ORIGIN
+        value: "*"                   # set your own site when you embed the map elsewhere
+      - key: HIDE_PHONES
+        value: "1"

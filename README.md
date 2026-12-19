@@ -166,9 +166,15 @@ npm test             # 35 node tests (API, data, docs, packaging)
 
 Open `/viewer/selftest.html` while the server runs for the 59 browser checks. `npm run check:live` watches a running server for traffic problems (racks entered, overlaps, deadlocks).
 
-## Documentation on GitHub Pages
+## Put it on the web
 
-The built documentation is plain static files in `docs/`. In your repository open **Settings, Pages**, choose **Deploy from a branch**, branch `main`, folder `/docs`. The pages then open at `https://axivora-mind.github.io/Warehouse-Map-Provider/`. The playground and live examples there still need a running package server.
+| What | Where | How |
+|---|---|---|
+| **Documentation + designer** (static, free) | GitHub Pages: `https://axivora-mind.github.io/Warehouse-Map-Provider/` | Settings, Pages, Source: **GitHub Actions**. [`pages.yml`](.github/workflows/pages.yml) publishes `docs/` and `designer/` on every push to `main`. (A private repository needs a paid GitHub plan for Pages.) |
+| **The whole app** (live map, server, designer, docs) | [Render](https://render.com), free plan | New, **Blueprint**, pick this repository. [`render.yaml`](render.yaml) builds the `Dockerfile`, makes an `API_KEY` for you and checks `/api/health`. The free plan sleeps when idle (the first request after a pause is slow). |
+| **Your own server** | any VPS | `docker compose up -d` behind nginx and https (see the documentation, step 5). |
+
+The live map needs the server, so it cannot run on GitHub Pages alone. On the hosted app everybody can see the demo map; only writes need the key.
 
 ---
 
