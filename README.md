@@ -143,6 +143,22 @@ Pushing a tag such as `v1.2.0` makes GitHub publish to npm after the tests pass 
 The package was reviewed and tested with real attacks (path traversal, wrong keys, oversized and malformed bodies, hostile text in every live field). Built in: public folders only, API key for every write (constant-time compare), no listening on the network without a key, request and unit limits, a Content-Security-Policy and other headers, escaping of all text, no runtime dependencies (`npm audit`: 0), Docker image runs as a non-root user.
 For real data set `API_KEY`, `PROTECT_READS=1`, `CORS_ORIGIN`, `HIDE_PHONES=1` and put the server behind https. Details: the documentation page **Server settings**, section *Security*. Report problems privately to the maintainers, see [`SECURITY.md`](SECURITY.md).
 
+## Install from GitHub Packages
+
+Publishing a **Release** (Releases, Draft a new release, Publish) runs two workflows: [`publish-github.yml`](.github/workflows/publish-github.yml) puts the npm package into GitHub Packages and [`docker-github.yml`](.github/workflows/docker-github.yml) puts the Docker image into the Container Registry. You do not need to create a token for this.
+
+```bash
+# the package (a GitHub token with read:packages is needed to install, even for a public package)
+echo "@axivora-mind:registry=https://npm.pkg.github.com" >> .npmrc
+echo "//npm.pkg.github.com/:_authToken=YOUR_TOKEN" >> .npmrc      # keep .npmrc out of git
+npm install @axivora-mind/warehouse-map
+
+# the Docker image
+docker run -p 5173:5173 -e API_KEY=change-me ghcr.io/axivora-mind/warehouse-map:latest
+```
+
+For a package that anybody can install without a token, publish to npmjs.com as well (see the documentation, step 3b / 3c).
+
 ## Project layout
 
 ```
