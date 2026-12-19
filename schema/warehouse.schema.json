@@ -1,0 +1,401 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "Warehouse (data/warehouses.json item)",
+ "type": "object",
+ "required": [
+  "code",
+  "name",
+  "floor",
+  "size",
+  "areaM2",
+  "shape",
+  "outline",
+  "racks",
+  "totals"
+ ],
+ "properties": {
+  "code": {
+   "type": "string",
+   "pattern": "^W[0-9]+$"
+  },
+  "name": {
+   "type": "string"
+  },
+  "floor": {
+   "type": "string"
+  },
+  "size": {
+   "type": "object",
+   "required": [
+    "w",
+    "h"
+   ],
+   "properties": {
+    "w": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "h": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   }
+  },
+  "areaM2": {
+   "type": "number"
+  },
+  "shape": {
+   "enum": [
+    "rectangle",
+    "notched-rectangle",
+    "L-shape"
+   ]
+  },
+  "outline": {
+   "type": "array",
+   "minItems": 4,
+   "items": {
+    "type": "array",
+    "minItems": 2,
+    "maxItems": 2,
+    "items": {
+     "type": "number"
+    }
+   }
+  },
+  "zones": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "x",
+     "y",
+     "w",
+     "h",
+     "name"
+    ]
+   }
+  },
+  "lanes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "widthM",
+     "points"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "aisle",
+       "parking"
+      ]
+     }
+    }
+   }
+  },
+  "docks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "x",
+     "y",
+     "w",
+     "h",
+     "label",
+     "type",
+     "status"
+    ],
+    "properties": {
+     "status": {
+      "enum": [
+       "open",
+       "closed"
+      ]
+     }
+    }
+   }
+  },
+  "spots": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "x",
+     "y",
+     "kind"
+    ]
+   }
+  },
+  "racks": {
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/rack"
+   }
+  },
+  "totals": {
+   "type": "object",
+   "required": [
+    "racks",
+    "bays",
+    "bins",
+    "filledBins",
+    "emptyBins"
+   ]
+  },
+  "parking": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "spur",
+     "area",
+     "slots"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "forklift",
+       "robot"
+      ]
+     },
+     "slots": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "x",
+        "y",
+        "w",
+        "h",
+        "node"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "restRooms": {
+   "type": "array",
+   "description": "Rest rooms: where employees with no work wait. A short road leads from an aisle to the door.",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "spur",
+     "x",
+     "y",
+     "w",
+     "h",
+     "door",
+     "seats",
+     "sizeM",
+     "areaM2",
+     "center",
+     "bounds",
+     "seatCount",
+     "capacityEmployees",
+     "location",
+     "doorSide"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "spur": {
+      "type": "string",
+      "description": "id of the road (lane) that leads to the door"
+     },
+     "x": {
+      "type": "number",
+      "description": "left edge, m"
+     },
+     "y": {
+      "type": "number",
+      "description": "top edge, m"
+     },
+     "w": {
+      "type": "number",
+      "description": "width, m"
+     },
+     "h": {
+      "type": "number",
+      "description": "depth, m"
+     },
+     "door": {
+      "type": "object",
+      "required": [
+       "x",
+       "y"
+      ]
+     },
+     "sizeM": {
+      "type": "object",
+      "required": [
+       "w",
+       "h"
+      ]
+     },
+     "areaM2": {
+      "type": "number"
+     },
+     "center": {
+      "type": "object"
+     },
+     "bounds": {
+      "type": "object",
+      "description": "x1,y1,x2,y2 in m"
+     },
+     "seatCount": {
+      "type": "integer"
+     },
+     "capacityEmployees": {
+      "type": "integer",
+      "description": "seat spots x 4 employees"
+     },
+     "location": {
+      "type": "string",
+      "description": "e.g. \"north-east part of the warehouse\""
+     },
+     "doorSide": {
+      "enum": [
+       "north",
+       "south",
+       "east",
+       "west"
+      ]
+     },
+     "seats": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "x",
+        "y",
+        "w",
+        "h",
+        "node"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "packStations": {
+   "type": "array",
+   "description": "Packing stations near the outbound gates, each on its own short road.",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "gate",
+     "spur",
+     "x",
+     "y",
+     "w",
+     "h",
+     "node"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "gate": {
+      "type": "string"
+     },
+     "spur": {
+      "type": "string"
+     },
+     "node": {
+      "type": "object",
+      "description": "where the road meets the station (the packer stands here)"
+     }
+    }
+   }
+  }
+ },
+ "definitions": {
+  "rack": {
+   "type": "object",
+   "required": [
+    "id",
+    "type",
+    "position",
+    "grid",
+    "bay",
+    "size",
+    "bays",
+    "shelves",
+    "bins",
+    "bounds",
+    "corners",
+    "orientation",
+    "zone",
+    "bayList"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^R[0-9]{2,}$"
+    },
+    "type": {
+     "enum": [
+      "pallet",
+      "bulk",
+      "shelf",
+      "cold"
+     ]
+    },
+    "position": {
+     "type": "object",
+     "required": [
+      "x",
+      "y"
+     ]
+    },
+    "grid": {
+     "type": "object",
+     "required": [
+      "cols",
+      "rows"
+     ]
+    },
+    "bay": {
+     "type": "object",
+     "required": [
+      "w",
+      "h"
+     ]
+    },
+    "size": {
+     "type": "object",
+     "required": [
+      "w",
+      "h"
+     ]
+    },
+    "orientation": {
+     "enum": [
+      "horizontal",
+      "vertical"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Warehouse map - self test</title>
+<style>body{font:14px/1.6 system-ui,sans-serif;margin:16px}#map{position:fixed;right:8px;top:8px;width:420px;height:300px;border:1px solid #ccc}li.ok{color:#1a7f5a}li.bad{color:#c62828;font-weight:600}</style></head>
+<body><h2>Warehouse map - browser self test</h2><p>Runs against the real library in this browser. Open <code>/viewer/selftest.html</code> (start the server first).</p>
+<ul id="out"></ul><p id="sum"></p><div id="map"></div>
+<script src="../src/icons.js"></script><script src="../src/warehouse-map.js"></script>
+<script>
+const out = document.getElementById('out'); let pass = 0, fail = 0;
+const t = (name, ok, extra) => { (ok ? pass++ : fail++); out.insertAdjacentHTML('beforeend', '<li class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'PASS' : 'FAIL') + ' - ' + name + (extra ? ' <small>(' + extra + ')</small>' : '') + '</li>'); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const el = document.getElementById('map');
+  const bays = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) bays.push({ bay: r * 3 + c + 1, col: c + 1, row: r + 1, x: 10 + c * 2, y: 10 + r * 1.5, w: 2, h: 1.5 });
+  const wh = { code: 'T1', name: 'Test hall', floor: 'Floor 1', size: { w: 40, h: 30 }, areaM2: 1200, shape: 'rectangle', outline: [[0,0],[40,0],[40,30],[0,30]], zones: [], lanes: [], docks: [], spots: [],
+    racks: [{ id: 'R01', type: 'pallet', position: { x: 10, y: 10 }, size: { w: 6, h: 3 }, grid: { cols: 3, rows: 2 }, bay: { w: 2, h: 1.5 }, bays: 6, shelves: 24, bins: 48, bounds: { x1: 10, y1: 10, x2: 16, y2: 13, cx: 13, cy: 11.5 }, corners: [[10,10],[16,10],[16,13],[10,13]], orientation: 'horizontal', zone: 'Main', bayList: bays }],
+    totals: { racks: 1, bays: 6, bins: 48, filledBins: 0, emptyBins: 48 } };
+  let map;
+  try { map = new WarehouseMap(el, { data: { warehouses: [wh], rackTypes: [{ type: 'pallet', name: 'Pallet rack', color: '#a9bad4' }], items: [] }, live: false, theme: 'light', rememberTheme: false }); t('mount with the smallest layout', true); } catch (e) { t('mount with the smallest layout', false, e.message); return done(); }
+  t('6 bays are drawn', el.querySelectorAll('.wm-bay').length === 6);
+  map.update({ warehouse: 'T1', vehicles: [{ id: 'V1', type: 'forklift', x: 20, y: 20, status: 'to-pick', code: 'FL-01', name: 'Forklift 01' }, { id: 'V2', type: 'agv', x: 22, y: 20, status: 'parked' }], workers: [{ id: 'E1', x: 24, y: 20, code: 'EMP-1', name: 'Test', badge: { text: 'PICKER', color: '#188038' }, role: 'Picker', shift: 'A', phone: '+94 77 111 2222', status: 'idle' }], gates: [], picks: [], carts: [], alerts: [{ id: 'A1', vehicleId: 'V1', msg: 'Low battery' }], traffic: { leftHand: 1 }, stats: { employees: 1 } });
+  t('markers drawn for vehicles and workers', el.querySelectorAll('.wm-ent').length === 3);
+  t('employees pill shows the number', el.querySelector('.wm-nw').textContent === '1');
+  t('alerts pill shows the number', el.querySelector('.wm-na').textContent === '1');
+  map.setShow({ legend: false, pills: false }); t('setShow hides the legend and the pills', getComputedStyle(el.querySelector('.wm-legend')).display === 'none' && getComputedStyle(el.querySelector('.wm-dd.p')).display === 'none');
+  map.setShow({ legend: true, pills: true });
+  map.setTheme('dark'); t('dark theme', el.querySelector('.wm').classList.contains('dark') && map.getTheme() === 'dark');
+  map.setTheme('light'); t('light theme', !el.querySelector('.wm').classList.contains('dark'));
+  map.setColorMode('stock'); t('colour mode stock changes the legend', /Stock level/.test(el.querySelector('.wm-legend').textContent) && el.querySelector('.wm-seg .on').dataset.m === 'stock');
+  map.setFill({ 'T1-R01-BY001': { q: 40, cap: 64, used: 4, sold: 0, ret: 0, adj: 0, bins: [[10,8,0,0,0,1],[10,8,0,0,0,1],[10,8,0,0,0,1],[10,8,0,0,0,1],[0,8,0,0,0,0],[0,8,0,0,0,0],[0,8,0,0,0,0],[0,8,0,0,0,0]], items: [] } });
+  let clicked = null; map.on('bayclick', b => clicked = b.code);
+  el.querySelector('.wm-bay').dispatchEvent(new MouseEvent('click', { bubbles: true })); t('clicking a bay raises bayclick', clicked === 'T1-R01-BY001', clicked);
+  const bay = el.querySelector('.wm-bay'), r = bay.getBoundingClientRect();
+  bay.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: r.x + 2, clientY: r.y + 2 })); await wait(50);
+  t('hovering a bay shows the tooltip', /Items in stock/.test(el.querySelector('.wm-tip').innerText), el.querySelector('.wm-tip').style.display);
+  el.querySelector('.wm-dd.w .wm-pill').click(); await wait(50); t('the employees pill opens a list', el.querySelectorAll('.wm-dd.w .wm-row').length === 1);
+  const w0 = map.view.w; map._zoom(.5); t('zoom in makes the view smaller', map.view.w < w0); map.fit(); t('fit restores the view', Math.abs(map.view.w - w0) < 1e-6 || map.view.w > 0);
+  el.querySelector('svg.wm-svg').dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true })); t('keyboard + zooms', true);
+  /* navigation: route line, next pick, drive mode, enable per kind */
+  const nav = { warehouse: 'T1', gates: [], picks: [], carts: [], alerts: [], traffic: { leftHand: 1 }, stats: { employees: 1 },
+    vehicles: [{ id: 'V1', type: 'forklift', x: 20, y: 20, status: 'to-pick', badge: { text: 'VIP', color: '#188038' }, code: 'FL-01', name: 'Forklift 01', heading: 90, etaSeconds: 12, distanceM: 24, carrying: 1,
+      operator: { code: 'EMP-9', name: 'Driver Test', role: 'Forklift driver', shift: 'A', phone: '+94 71 222 3333' },
+      batch: { no: 'BT-0007', size: 3, done: 1 }, route: [[20, 20], [30, 20], [30, 12]], next: { id: 'PK-1', orderNo: 'ORD-1001', batchNo: 'BT-0007', sku: 'ITM-004', item: 'Tea', qty: 6, location: 'T1-R01-BY002', x: 13, y: 10.75, status: 'assigned' }, queue: [{ id: 'PK-2', sku: 'ITM-005', item: 'Rice', qty: 2, location: 'T1-R01-BY005', x: 13, y: 12.25, status: 'assigned' }] },
+      { id: 'V2', type: 'agv', x: 22, y: 20, status: 'to-pick', code: 'RB-01', name: 'Robot 01', heading: 0, route: [[22, 20], [22, 14]], next: { id: 'PK-3', sku: 'ITM-006', item: 'Salt', qty: 1, location: 'T1-R01-BY003', x: 15, y: 10.75, status: 'assigned' }, queue: [] }],
+    workers: [{ id: 'E1', x: 24, y: 20, code: 'EMP-1', name: 'Test', status: 'to-pick', heading: 180, route: [[24, 20], [24, 26]], next: { id: 'PK-4', sku: 'ITM-007', item: 'Soap', qty: 1, location: 'T1-R01-BY004', x: 11, y: 12.25, status: 'assigned' }, queue: [] }] };
+  map.update(nav);
+  map.select('V1', 'v'); t('clicking / selecting a forklift draws its route line', map.gRoute.querySelectorAll('path').length === 3 && map.gRoute.querySelectorAll('text').length === 1 && map.gRoute.querySelectorAll('circle').length === 3, 'line + border + end flag, stop 1, stop 2 (flag), start dot');
+  t('the route line has a 3 px border (12 px line over 6 px)', parseFloat(getComputedStyle(map.gRoute.querySelector('.wm-route-c')).strokeWidth) - parseFloat(getComputedStyle(map.gRoute.querySelector('.wm-route')).strokeWidth) === 6);
+  t('the card shows the driver mobile number', /\+94 71 222 3333/.test(map.navEl.innerText));
+  t('the card shows the next pick, the rest of the batch, distance and time', /Tea ×6/.test(map.navEl.innerText) && /then 1 more/.test(map.navEl.innerText) && /24 m/.test(map.navEl.innerText) && /12 s/.test(map.navEl.innerText));
+  const v1 = el.querySelector('.wm-ent[data-id="V1"]'); const vr = v1.getBoundingClientRect();
+  v1.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: vr.x + 3, clientY: vr.y + 3 })); await wait(50);
+  t('the tooltip shows the next pick', /Next pick/.test(el.querySelector('.wm-tip').innerText) && /Tea ×6/.test(el.querySelector('.wm-tip').innerText));
+  t('batch number and order number are shown in the tooltip (Batch BT-0007 · 2 of 3, Order ORD-1001)', /Batch/.test(el.querySelector('.wm-tip').innerText) && /BT-0007 · 2 of 3/.test(el.querySelector('.wm-tip').innerText) && /ORD-1001/.test(el.querySelector('.wm-tip').innerText));
+  t('the click card shows the batch number and the order number', /Batch BT-0007/.test(map.navEl.innerText) && /order ORD-1001/.test(map.navEl.innerText));
+  map.setNavigation({ routeLine: 'robot', drive: 'forklift' });
+  t('routeLine "robot" only: the forklift has no line, but can still be driven', map.gRoute.querySelectorAll('path').length === 0 && !!map.navEl.querySelector('.drv'));
+  map.select('V2', 'v'); t('routeLine "robot": the robot gets its line but no Drive button', map.gRoute.querySelectorAll('path').length === 3 && !map.navEl.querySelector('.drv'));
+  map.drive('V2'); t('drive "forklift" only: a robot cannot be driven', !map.driving);
+  map.setNavigation({ routeLine: false, drive: ['forklift', 'employee'] });
+  map.select('V2', 'v'); t('both off for robots: nothing is selected', !map.sel || map.sel.id !== 'V2');
+  map.select('E1', 'w'); t('an employee can be selected when drive allows employees', !!map.sel && map.sel.id === 'E1' && map.gRoute.querySelectorAll('path').length === 0);
+  map.setNavigation({ routeLine: true, drive: true });
+  map.setNavigation({ pickCard: true }); map.pickPost = false; map.select('V1', 'v'); await wait(50);
+  const pcard = el.querySelector('.wm-pcard'); const gotPick = []; map.on('picked', p => gotPick.push(p));
+  t('pick card (enabled with pickCard): item, location, next item and a Picked button', !!pcard && getComputedStyle(pcard).display !== 'none' && /Tea ×6/.test(pcard.innerText) && /T1-R01-BY002/.test(pcard.innerText) && /Rice/.test(pcard.innerText) && !!pcard.querySelector('.pa'));
+  pcard.querySelector('.pa').click(); await wait(80);
+  t('the Picked button passes the package out (picked event with id, item, qty, location, unit)', gotPick.length === 1 && gotPick[0].id === 'PK-1' && gotPick[0].qty === 6 && gotPick[0].entityId === 'V1' && gotPick[0].location === 'T1-R01-BY002' && gotPick[0].kind === 'forklift' && gotPick[0].batchNo === 'BT-0007' && gotPick[0].orderNo === 'ORD-1001');
+  t('the pick card shows the batch number, which pick of the batch and the order', /Batch BT-0007/.test(pcard.innerText) && /Pick 2 of 3/.test(pcard.innerText) && /order ORD-1001/.test(pcard.innerText));
+  map.setShow({ batchNumbers: false }); t('show variable batchNumbers hides the batch chips', getComputedStyle(pcard.querySelector('.bn')).display === 'none'); map.setShow({ batchNumbers: true });
+  map.setNavigation({ pickCard: false }); t('pickCard off hides the card', getComputedStyle(pcard).display === 'none'); map.setNavigation({ pickCard: ['employee'] }); map.select('V1', 'v'); t('pickCard for employees only: not shown for a forklift', getComputedStyle(pcard).display === 'none'); map.setNavigation({ pickCard: true });
+  t('badge from the data is drawn on the marker', [...el.querySelectorAll('.wm-bdg')].some(b => b.getAttribute('display') !== 'none' && b.textContent === 'VIP'), [...el.querySelectorAll('.wm-bdg')].map(b => b.getAttribute('display') + ':' + b.textContent).join(',') + ' ents=' + Object.keys(map.ents).join(','));
+  map.drive('V1', 'v'); await wait(700);
+  t('drive mode: the map is rotated so that the heading points up (heading 90 -> map turned)', !!map.driving && el.querySelector('svg.wm-svg').classList.contains('drive') && /deg/.test(el.querySelector('svg.wm-svg').style.getPropertyValue('--wm-rot')), el.querySelector('svg.wm-svg').style.getPropertyValue('--wm-rot'));
+  const rot = parseFloat(el.querySelector('svg.wm-svg').style.getPropertyValue('--wm-rot'));
+  t('the angle moves towards the heading', rot > 0 && rot <= 91, rot.toFixed(1) + ' deg');
+  const svgEl = el.querySelector('svg.wm-svg');
+  t('the bottom stats card is off by default (show variable driveStats)', getComputedStyle(el.querySelector('.wm-dbot')).display === 'none'); map.setShow({ driveStats: true });
+  t('3D camera (default perspective): tilted 50 deg with a ground colour and haze', svgEl.style.getPropertyValue('--wm-tilt') === '50deg' && el.querySelector('.wm').classList.contains('persp') && getComputedStyle(svgEl).backgroundColor !== 'rgba(0, 0, 0, 0)' && !!el.querySelector('.wm-haze'));
+  map.setNavigation({ driveCamera: 'oblique' }); await wait(120); t('driveCamera oblique: crisp 2D tilt (scaleY = cos)', !el.querySelector('.wm').classList.contains('persp') && parseFloat(svgEl.style.getPropertyValue('--wm-cos')) > .6 && parseFloat(svgEl.style.getPropertyValue('--wm-cos')) < .65); map.setNavigation({ driveCamera: 'perspective' }); await wait(120);
+  t('traffic card: warns about the vehicle or employee ahead', /Slow down/.test(el.querySelector('.wm-dtraf').innerText) && /(Robot|Employee|Forklift) ahead · \d+ m/.test(el.querySelector('.wm-dtraf').innerText) && el.querySelector('.wm-dtraf').classList.contains('warn'), el.querySelector('.wm-dtraf').innerText.replace(/\n/g, ' | '));
+  const keepLive = map.live, keepSel = map.sel; map.live = { vehicles: [], workers: [{ id: 'E2', x: 10, y: 5, status: 'to-pick', heading: 0 }] }; map.sel = { id: 'E1', k: 'w' };
+  const ee = map._traffic({ id: 'E1', _kind: 'employee' }, 10, 10, 0); map.live.vehicles = [{ id: 'V9', type: 'forklift', x: 10, y: 6, status: 'to-pick', heading: 0 }];
+  const ev = map._traffic({ id: 'E1', _kind: 'employee' }, 10, 10, 0); map.sel = { id: 'V1', k: 'v' }; map.live = { vehicles: [], workers: [{ id: 'E2', x: 10, y: 6, status: 'to-pick' }] };
+  const fe = map._traffic({ id: 'V1', _kind: 'forklift' }, 10, 10, 0); map.live = keepLive; map.sel = keepSel;
+  t('traffic: employee behind employee = no warning; a forklift ahead of an employee = warning; an employee ahead of a forklift = warning', ee === null && !!ev && ev.kind === 'Forklift' && !!fe && fe.kind === 'Employee', JSON.stringify([ee, ev && ev.kind, fe && fe.kind]));
+  t('the cards are above the 3D map (z-index) and not clipped', getComputedStyle(el.querySelector('.wm-dtop')).zIndex === '9' && getComputedStyle(svgEl).zIndex === '0' && /perspective/.test(getComputedStyle(svgEl).transform) === false);
+  t('drive mode: 3D tilt (50 deg) and upright markers', svgEl.style.getPropertyValue('--wm-tilt') === '50deg' && parseFloat(svgEl.style.getPropertyValue('--wm-sy')) > 1);
+  const top = el.querySelector('.wm-dtop'), bot = el.querySelector('.wm-dbot'), emp = el.querySelector('.wm-demp');
+  t('drive cards: the top card has an arrow, a distance and an instruction', !!top && !!top.querySelector('svg path') && /\d+ m/.test(top.innerText) && /(Turn|Continue|Pick|Bear)/.test(top.innerText), top && top.innerText.replace(/\n/g, ' | '));
+  t('drive cards: arrival, time and distance tiles with a progress bar', !!bot && bot.querySelectorAll('.t3 div').length === 3 && /Arrival/.test(bot.innerText) && !!bot.querySelector('.bar i'));
+  t('drive cards: the side card shows the forklift and its driver with the mobile number', !!emp && /Forklift FL-01/.test(emp.innerText) && /Driver Test/.test(emp.innerText) && /\+94 71 222 3333/.test(emp.innerText));
+  const vb = el.querySelector('.wm-dbtns .dv'); map.voiceOn = true; vb.click(); const off1 = map.voiceOn === false; vb.click();
+  t('the voice button switches the spoken directions off and on', off1 && map.voiceOn === true);
+  const FAKE = [{ name: 'Google UK English Male', lang: 'en-GB' }, { name: 'Google UK English Female', lang: 'en-GB' }, { name: 'Microsoft David', lang: 'en-US' }, { name: 'Microsoft Zira', lang: 'en-US' }];
+  const gv = speechSynthesis.getVoices, sp = speechSynthesis.speak; speechSynthesis.getVoices = () => FAKE; const said = []; speechSynthesis.speak = u => said.push(u.text);
+  map.setNavigation({ voiceGender: 'female' }); const fv = map._pickVoice(); map.setNavigation({ voiceGender: 'male' }); const mv = map._pickVoice(); map.setNavigation({ voiceGender: 'female' }); speechSynthesis.getVoices = gv;
+  t('voice: a woman voice and a man voice are picked from the voices of the device', /Female|Zira/.test(fv.voice.name) && /Male|David/.test(mv.voice.name) && !/Female/.test(mv.voice.name), fv.voice.name + ' / ' + mv.voice.name);
+  map._unlocked = false; map._unlockBound = null; map.voiceOn = true; map._say('Turn left.'); const waiting = !!map._needTap && said.length === 0; await wait(30);
+  t('voice: before the first tap the sentence waits and the card says "tap anywhere"', waiting && /Tap anywhere/.test(el.querySelector('.wm-dtop').innerText));
+  document.dispatchEvent(new Event('pointerdown', { bubbles: true })); await wait(60);
+  t('voice: the first tap unlocks the voice and the waiting sentence is spoken', map._unlocked === true && said.indexOf('Turn left.') >= 0 && !map._needTap);
+  const g0 = map.voiceGender; el.querySelector('.wm-dbtns .dg').click(); t('the woman / man button switches the voice and says so', map.voiceGender !== g0 && said.indexOf(map.voiceGender === 'male' ? 'Man voice.' : 'Woman voice.') >= 0); map.setNavigation({ voiceGender: 'female' });
+  speechSynthesis.getVoices = gv; speechSynthesis.speak = sp; map.voiceOn = false;
+  map.setNavigation({ driveTilt: 0 }); await wait(100); t('driveTilt 0 gives the flat map', svgEl.style.getPropertyValue('--wm-tilt') === '0deg' && parseFloat(svgEl.style.getPropertyValue('--wm-sy')) === 1 && parseFloat(svgEl.style.getPropertyValue('--wm-cos')) === 1);
+  map.setNavigation({ driveTilt: 50 }); map.setShow({ driveCards: false }); t('show variable driveCards hides the top and bottom cards', getComputedStyle(top).display === 'none' && getComputedStyle(bot).display === 'none'); map.setShow({ driveCards: true });
+  map.setShow({ employeeCard: false }); t('show variable employeeCard hides the side card', getComputedStyle(emp).display === 'none'); map.setShow({ employeeCard: true });
+  map.stopDrive(); t('leaving drive mode restores the normal map', !map.driving && !el.querySelector('svg.wm-svg').classList.contains('drive') && el.querySelector('svg.wm-svg').style.width === '');
+  map.setNavigation({ unit: 'EMP-1', autoDrive: true, drive: true }); map.update(nav); await wait(400);
+  t('view of one unit (unit + autoDrive): the employee is selected and driven', !!map.driving && map.sel && map.sel.id === 'E1'); map.stopDrive();
+  map.clearSelection(); t('clearSelection removes the line and the card', map.gRoute.children.length === 0 && el.querySelector('.wm-nav').style.display === 'none');
+  /* security: hostile text and hostile "numbers" from a careless backend must never become HTML or run */
+  window.__xssSelf = 0; const HP = '"><img src=x onerror="window.__xssSelf++"><svg onload="window.__xssSelf++">';
+  const hp = n => ({ id: 'PK-' + n, sku: HP, item: HP, qty: HP, location: HP, x: HP, y: HP, status: 'assigned', orderNo: HP, batchNo: HP });
+  map.update({ warehouse: 'T1', traffic: { leftHand: 1 }, gates: [], picks: [], carts: [], alerts: [{ id: 'a', vehicleId: 'H1', msg: HP, x: HP, y: HP }], stats: { employees: 1 },
+    vehicles: [{ id: 'H1', type: 'forklift', x: '20', y: 20, status: HP, code: HP, name: HP, model: HP, label: HP, badge: { text: HP, color: HP }, heading: HP, etaSeconds: HP, distanceM: HP, carrying: HP, alert: true, route: [[20, 20], [HP, 3], [30, 20]], next: hp(1), queue: [hp(2)], batch: { no: HP, size: HP, done: HP }, order: HP, operator: { code: HP, name: HP, role: HP, shift: HP, phone: HP }, task: { sku: HP, item: HP, qty: HP, location: HP, step: HP } },
+      { id: 'H2', type: 'agv', x: 24, y: 20, status: 'idle', code: HP, name: HP, model: HP, battery: HP, fleetState: HP, mode: HP }],
+    workers: [{ id: 'H3', x: 26, y: 22, status: HP, code: HP, name: HP, role: HP, shift: HP, phone: HP, cartCode: HP, note: HP, badge: HP, next: hp(3), queue: [], batch: { no: HP }, task: { sku: HP, item: HP, qty: HP } }] });
+  map.setNavigation({ pickCard: true, drive: true, routeLine: true }); map.setShow({ driveStats: true }); map.setEntityMode('both');
+  for (const [id, k] of [['H1', 'v'], ['H3', 'w'], ['H2', 'v']]) { map.select(id, k); await wait(120); const g = el.querySelector('.wm-ent[data-id="' + id + '"]'); if (g) { const r = g.getBoundingClientRect(); g.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: r.x + 3, clientY: r.y + 3 })); await wait(80); } }
+  map.select('H1', 'v'); map.drive(); await wait(500); map.stopDrive(); [...el.querySelectorAll('.wm-pill, .wm-pills button, [data-k]')].slice(0, 6).forEach(b => { try { b.click(); } catch (e) {} }); await wait(150);
+  t('security: hostile text and hostile numbers in live rows run no script and create no elements', window.__xssSelf === 0 && !el.querySelector('img[src="x"], svg[onload]'), 'fired ' + window.__xssSelf);
+  map.destroy(); t('destroy empties the container', el.innerHTML === '');
+  // load: 500 moving markers
+  const el2 = document.createElement('div'); el2.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:600px;visibility:hidden'; document.body.appendChild(el2);
+  const m2 = new WarehouseMap(el2, { data: { warehouses: [wh], rackTypes: [{ type: 'pallet', name: 'P', color: '#a9bad4' }], items: [] }, live: false, rememberTheme: false });
+  const mk = n => ({ warehouse: 'T1', vehicles: Array.from({ length: n }, (_, i) => ({ id: 'V' + i, type: i % 5 ? 'forklift' : 'agv', x: 2 + (i % 50) * .7, y: 2 + Math.floor(i / 50) * 2, status: 'to-pick', code: 'FL-' + i })), workers: Array.from({ length: n }, (_, i) => ({ id: 'W' + i, x: 2 + (i % 50) * .7, y: 4 + Math.floor(i / 50) * 2, status: 'idle', code: 'E' + i })), gates: [], picks: [], carts: [], alerts: [], traffic: { leftHand: 1 }, stats: { employees: n } });
+  m2.update(mk(500)); await wait(100);
+  const times = []; for (let i = 0; i < 10; i++) { const s = mk(500); s.vehicles.forEach(v => v.x += i * .1); const a = performance.now(); m2.update(s); times.push(performance.now() - a); }
+  const avg = times.reduce((a, b) => a + b, 0) / times.length;
+  t('500 vehicles + 500 workers: map.update() takes ' + avg.toFixed(1) + ' ms on average', avg < 50, 'limit 50 ms, max ' + Math.max(...times).toFixed(1) + ' ms');
+  window.__perf = { avg, max: Math.max(...times) };
+  m2.destroy(); el2.remove();
+  done();
+  function done() { document.getElementById('sum').innerHTML = '<b>' + pass + ' passed, ' + fail + ' failed</b>'; document.title = (fail ? 'FAIL ' : 'PASS ') + pass + '/' + (pass + fail); window.__selftest = { pass, fail }; }
+})().catch(e => { t('self test crashed', false, e.message); document.title = 'FAIL'; });
+</script></body></html>

@@ -1,0 +1,202 @@
+[
+ {
+  "sku": "ITM-001",
+  "name": "Milk",
+  "category": "cold"
+ },
+ {
+  "sku": "ITM-002",
+  "name": "Yogurt",
+  "category": "cold"
+ },
+ {
+  "sku": "ITM-003",
+  "name": "Cheese",
+  "category": "cold"
+ },
+ {
+  "sku": "ITM-004",
+  "name": "Butter",
+  "category": "cold"
+ },
+ {
+  "sku": "ITM-005",
+  "name": "Frozen peas",
+  "category": "cold"
+ },
+ {
+  "sku": "ITM-006",
+  "name": "Ice cream",
+  "category": "cold"
+ },
+ {
+  "sku": "ITM-007",
+  "name": "Fresh juice",
+  "category": "cold"
+ },
+ {
+  "sku": "ITM-008",
+  "name": "Eggs",
+  "category": "cold"
+ },
+ {
+  "sku": "ITM-009",
+  "name": "Rice sacks",
+  "category": "bulk"
+ },
+ {
+  "sku": "ITM-010",
+  "name": "Sugar sacks",
+  "category": "bulk"
+ },
+ {
+  "sku": "ITM-011",
+  "name": "Cement bags",
+  "category": "bulk"
+ },
+ {
+  "sku": "ITM-012",
+  "name": "Fertilizer",
+  "category": "bulk"
+ },
+ {
+  "sku": "ITM-013",
+  "name": "Tyres",
+  "category": "bulk"
+ },
+ {
+  "sku": "ITM-014",
+  "name": "Flour sacks",
+  "category": "bulk"
+ },
+ {
+  "sku": "ITM-015",
+  "name": "Cooking oil drums",
+  "category": "bulk"
+ },
+ {
+  "sku": "ITM-016",
+  "name": "Steel pipes",
+  "category": "bulk"
+ },
+ {
+  "sku": "ITM-017",
+  "name": "Tea cartons",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-018",
+  "name": "Coffee cartons",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-019",
+  "name": "Soap cartons",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-020",
+  "name": "Shampoo cartons",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-021",
+  "name": "Paper reams",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-022",
+  "name": "Packaging boxes",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-023",
+  "name": "Bottled water",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-024",
+  "name": "Canned food",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-025",
+  "name": "Noodles",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-026",
+  "name": "Biscuits",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-027",
+  "name": "Detergent",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-028",
+  "name": "Paint cans",
+  "category": "pallet"
+ },
+ {
+  "sku": "ITM-029",
+  "name": "Bolts",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-030",
+  "name": "Nuts",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-031",
+  "name": "Washers",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-032",
+  "name": "Screws",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-033",
+  "name": "Batteries",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-034",
+  "name": "Light bulbs",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-035",
+  "name": "Tape rolls",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-036",
+  "name": "Pens",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-037",
+  "name": "Work gloves",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-038",
+  "name": "Medicine boxes",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-039",
+  "name": "Sensors",
+  "category": "shelf"
+ },
+ {
+  "sku": "ITM-040",
+  "name": "Cable reels",
+  "category": "shelf"
+ }
+]

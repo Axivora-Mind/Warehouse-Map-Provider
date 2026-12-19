@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse Map</title>
+<style>html,body,#map{height:100%;margin:0}</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="../src/icons.js"></script>
+<script src="../src/warehouse-map.js"></script>
+<script>
+/* Map only. URL options:
+     ?warehouse=W2           start warehouse
+     ?hide=legend,pills      hide parts   (see README for all names)
+     ?show=gates             force parts on
+     ?theme=dark|light|auto  colour theme (the toggle button remembers the last choice)
+     ?color=stock            colour bays by stock level instead of rack design
+     ?server=http://host:5173  read data from another server */
+const q = new URLSearchParams(location.search);
+const names = Object.keys(WarehouseMap.DEFAULT_SHOW), show = {};
+const key = s => names.find(n => n.toLowerCase() === s.trim().toLowerCase());
+(q.get('hide') || '').split(',').forEach(s => { const k = key(s); if (k) show[k] = false; });
+(q.get('show') || '').split(',').forEach(s => { const k = key(s); if (k) show[k] = true; });
+WarehouseMap.mount(document.getElementById('map'), {
+  baseUrl: q.get('server') || '', warehouse: q.get('warehouse') || undefined, colorMode: q.get('color') || 'type', theme: q.get('theme') || undefined, show
+}).then(map => { window.map = map; })
+  .catch(e => document.body.insertAdjacentHTML('afterbegin', '<pre style="color:#c62828;padding:12px">' + e.message + ' - start the server: npm start</pre>'));
+</script>
+</body>
+</html>

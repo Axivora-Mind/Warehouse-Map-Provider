@@ -1,0 +1,22 @@
+[
+ {
+  "type": "pallet",
+  "name": "Pallet rack",
+  "color": "#a9bad4"
+ },
+ {
+  "type": "bulk",
+  "name": "Bulk floor",
+  "color": "#8dc490"
+ },
+ {
+  "type": "shelf",
+  "name": "Shelving",
+  "color": "#dcb88c"
+ },
+ {
+  "type": "cold",
+  "name": "Cold rack",
+  "color": "#a6d5e3"
+ }
+]

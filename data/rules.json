@@ -1,0 +1,94 @@
+{
+ "picking": {
+  "pickers": [
+   "forklift",
+   "agv"
+  ],
+  "preferType": "forklift",
+  "robotMinBattery": 30,
+  "skipVehiclesWithAlert": true,
+  "oneVehiclePerBay": true,
+  "assignOrder": "oldest-first",
+  "dwellMs": 3000,
+  "dropMs": 2000,
+  "deliverTo": "nearest-outbound-gate",
+  "autoPicks": {
+   "everyMs": 2000,
+   "pickersPerOpenPick": 2,
+   "maxPending": 14,
+   "cluster": 3,
+   "clusterChance": 0.5
+  },
+  "workers": {
+   "rackTypes": [
+    "shelf"
+   ],
+   "maxQty": 5,
+   "share": 0.4,
+   "maxQtyWithCart": 12,
+   "cart": {
+    "followDistanceM": 0,
+    "use": true
+   }
+  },
+  "reachableWithinM": 3.2,
+  "forkliftNeedsDriver": true,
+  "packing": {
+   "use": true,
+   "dropMs": 1200,
+   "packMs": 3500
+  },
+  "robots": {
+   "use": true,
+   "maxQty": 3,
+   "note": "Light orders (quantity up to maxQty) go to an idle robot first; heavier ones go to a forklift. A robot below robotMinBattery or on a charger does not take work."
+  },
+  "carts": {
+   "dropAt": "nearest-free-stand-slot",
+   "note": "After an order the employee takes the cart to the free cart-stand slot that is nearest to where the work ended; the cart stays there until the next employee needs one."
+  },
+  "batch": {
+   "use": true,
+   "maxItems": 3,
+   "maxDistanceM": 30,
+   "note": "A picker takes up to maxItems orders that are close together (within maxDistanceM along the roads) and collects them one after the other before delivering. maxItems 1 = one order at a time."
+  },
+  "routes": {
+   "include": true,
+   "maxPoints": 60,
+   "note": "Every moving entity in the live snapshot carries \"route\" (the line it will follow), \"next\" (the next item to pick), \"queue\", \"heading\" (0 = up, 90 = right) and \"etaSeconds\"."
+  }
+ },
+ "traffic": {
+  "laneOffsetM": 0.6,
+  "safeGapM": 4.5,
+  "junctionRadiusM": 4,
+  "junctionLockMaxMs": 15000,
+  "maxWaitMs": 9000,
+  "forceMs": 2500,
+  "forkliftSpeedMps": [
+   2,
+   3
+  ],
+  "robotSpeedMps": [
+   1.6,
+   2.2
+  ],
+  "sideRule": "Which side vehicles keep to comes from the country of the warehouse (data/countries.json, leftHand 1 or 0) and can be overridden with POST /api/traffic. The go road (dashed) is the one used when travelling along the road's own direction, the come road (solid) the opposite way; with leftHand 1 the go road lies on the left, with leftHand 0 on the right."
+ },
+ "notes": {
+  "assign": "A pick is assigned when its bay is not locked AND (an idle forklift exists OR (no forklift is idle AND an idle robot with battery >= robotMinBattery exists)). Small picks (qty <= workers.maxQty) from shelving go to an idle worker first. The picker with the shortest aisle route wins. Only bays that face an aisle (within reachableWithinM) are picked automatically.",
+  "route": "Vehicles drive only on aisles, to the aisle point nearest the bay, pick for dwellMs, then drive to the nearest outbound gate and drop for dropMs.",
+  "traffic": "Right-hand lanes: forklifts, robots and workers all use the go road (solid) and the come road (dashed), 0.6 m either side of the aisle line; keep safeGapM behind the vehicle in front; one vehicle at a time inside a junction (first come, first served); deadlock breaker after maxWaitMs.",
+  "parking": "Every forklift and robot starts inside a parking slot of its own kind. It leaves only when the spur point in front of its slot is free, drives out on the right-hand road of the spur and merges into the aisle through the curved junction. When idle it drives back in on the right-hand road and pulls into a free slot.",
+  "carts": "An employee takes a hand cart from the nearest cart stand that has a free cart, pushes it along the roads to the bay, collects the item, takes it to the nearest open outbound gate, and walks the cart back to its stand. With a cart an employee can take picks up to maxQtyWithCart, without one only up to maxQty. Carts are not vehicles: they have no driver of their own and never drive alone.",
+  "packing": "After an order is picked the picker takes it to the nearest packing station and hands it over (the picker is free again). An idle employee from the rest room walks to the station, packs it for packMs, takes the parcel to the nearest open outbound gate and drops it there. Employees with no work wait in the rest room, they never wander; carts for the walk are taken from the cart stand that makes the shortest trip."
+ },
+ "parking": {
+  "startParked": true,
+  "enterVia": "go road, right-hand side of the spur",
+  "leaveVia": "come road, right-hand side when driving out",
+  "leaveWhenSpurPointFree": true,
+  "returnWhenIdle": true
+ }
+}

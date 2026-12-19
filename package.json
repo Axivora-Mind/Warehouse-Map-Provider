@@ -1,0 +1,83 @@
+{
+  "name": "@your-org/warehouse-map",
+  "version": "1.1.0",
+  "description": "Embeddable warehouse map (racks, bays, bins, live vehicles, employees, carts, gates) with a React component, TypeScript types and a live demo server",
+  "license": "UNLICENSED",
+  "private": false,
+  "scripts": {
+    "validate": "node scripts/validate.js",
+    "bundle": "node scripts/bundle.js",
+    "start": "node scripts/live-server.js",
+    "build": "npm run validate && npm run bundle",
+    "dev": "node scripts/live-server.js",
+    "check:live": "node scripts/check-live.js",
+    "check:fleet": "node scripts/check-fleet.js",
+    "prepublishOnly": "npm run build",
+    "test": "node --test",
+    "docs:build": "node docs-src/build.js"
+  },
+  "files": [
+    "examples",
+    "data",
+    "schema",
+    "scripts",
+    "src",
+    "viewer",
+    "docs",
+    "dist",
+    "react",
+    "types",
+    "requirements.json",
+    "README.md",
+    "designer",
+    "docs-src",
+    "Dockerfile",
+    "docker-compose.yml",
+    "SECURITY.md"
+  ],
+  "main": "src/warehouse-map.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/warehouse-map.js"
+    },
+    "./react": {
+      "types": "./react/index.d.ts",
+      "default": "./react/index.js"
+    },
+    "./icons": "./src/icons.js",
+    "./data/*": "./data/*",
+    "./schema/*": "./schema/*",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "warehouse-map-server": "scripts/live-server.js"
+  },
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "warehouse",
+    "map",
+    "wms",
+    "svg",
+    "forklift",
+    "react",
+    "visualization",
+    "logistics"
+  ],
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

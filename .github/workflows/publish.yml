@@ -1,0 +1,21 @@
+# Publishes to npm when you push a version tag:  git tag v1.2.0 && git push origin v1.2.0
+# One-time setup: npm -> Access Tokens -> "Automation" token; GitHub repo -> Settings -> Secrets -> Actions -> NPM_TOKEN
+name: Publish to npm
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, registry-url: 'https://registry.npmjs.org' }
+      - run: npm run validate
+      - run: npm test
+      - run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

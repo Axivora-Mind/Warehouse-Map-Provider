@@ -1,0 +1,854 @@
+{
+ "project": "warehouse-map-package",
+ "step": "1 - collect all requirements",
+ "referenceImage": "Production hall 2 floor map (blue pallet racks, green bulk blocks, aisles, docks, scale bar, floor label)",
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "group": "Warehouse",
+   "en": "Store the size of each warehouse (width x depth) and its floor area",
+   "coveredBy": [
+    "data/warehouses.json#size",
+    "data/warehouses.json#areaM2",
+    "data/warehouses.json#bounds"
+   ]
+  },
+  {
+   "id": "REQ-02",
+   "group": "Warehouse",
+   "en": "Support many warehouses with different land shapes (rectangle, notched, L-shape)",
+   "coveredBy": [
+    "data/warehouses.json#outline",
+    "data/warehouses.json#shape"
+   ]
+  },
+  {
+   "id": "REQ-03",
+   "group": "Map",
+   "en": "Warehouse map data: outline, zones, aisles, docks, special spots",
+   "coveredBy": [
+    "data/warehouses.json#zones",
+    "data/warehouses.json#lanes",
+    "data/warehouses.json#docks",
+    "data/warehouses.json#spots",
+    "data/warehouses.json#map"
+   ]
+  },
+  {
+   "id": "REQ-04",
+   "group": "Map",
+   "en": "One coordinate system and a scale (metres, scale bar)",
+   "coveredBy": [
+    "data/meta.json#coordinateSystem",
+    "data/meta.json#mapScale"
+   ]
+  },
+  {
+   "id": "REQ-05",
+   "group": "Rack",
+   "en": "Rack location on the map (position, corners, centre, orientation, zone)",
+   "coveredBy": [
+    "data/warehouses.json#position",
+    "data/warehouses.json#corners",
+    "data/warehouses.json#bounds",
+    "data/warehouses.json#orientation",
+    "data/warehouses.json#zone"
+   ]
+  },
+  {
+   "id": "REQ-06",
+   "group": "Rack",
+   "en": "Rack sizes: various scales and sizes per rack",
+   "coveredBy": [
+    "data/warehouses.json#size",
+    "data/warehouses.json#grid",
+    "data/warehouses.json#bay"
+   ]
+  },
+  {
+   "id": "REQ-07",
+   "group": "Rack",
+   "en": "Various rack designs (pallet, bulk, shelf, cold) with colours",
+   "coveredBy": [
+    "data/rack-types.json#type",
+    "data/rack-types.json#color",
+    "data/warehouses.json#type"
+   ]
+  },
+  {
+   "id": "REQ-08",
+   "group": "Storage",
+   "en": "Hierarchy Rack > Bay > Shelf > Bin, with a unique location code",
+   "coveredBy": [
+    "data/meta.json#locationCodeFormat",
+    "data/warehouses.json#bayList",
+    "data/locations.json#code"
+   ]
+  },
+  {
+   "id": "REQ-09",
+   "group": "Items",
+   "en": "Item catalogue (SKU, name)",
+   "coveredBy": [
+    "data/items.json#sku"
+   ]
+  },
+  {
+   "id": "REQ-10",
+   "group": "Items",
+   "en": "Which item (and quantity) is in which bin",
+   "coveredBy": [
+    "data/locations.json#sku",
+    "data/locations.json#qty"
+   ]
+  },
+  {
+   "id": "REQ-11",
+   "group": "Items",
+   "en": "Stock summary per item and per warehouse",
+   "coveredBy": [
+    "data/stock-summary.json#totalQty",
+    "data/stock-summary.json#byWarehouse"
+   ]
+  },
+  {
+   "id": "REQ-12",
+   "group": "Counts",
+   "en": "Totals: racks, bays, bins, filled and empty bins, rack coverage of floor",
+   "coveredBy": [
+    "data/warehouses.json#totals",
+    "data/warehouses.json#rackCoveragePct",
+    "data/meta.json#totals"
+   ]
+  },
+  {
+   "id": "REQ-13",
+   "group": "Quality",
+   "en": "Automatic checks: references, no rack overlap, racks inside outline, counts match",
+   "coveredBy": [
+    "scripts/validate.js",
+    "schema/warehouse.schema.json"
+   ]
+  },
+  {
+   "id": "REQ-14",
+   "group": "Viewer",
+   "en": "Map output like the reference image: racks, aisles, docks, charging spots, scale bar, header pills (workers / vehicles / alerts), Live badge",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/index.html"
+   ]
+  },
+  {
+   "id": "REQ-15",
+   "group": "Package",
+   "en": "Package: split JSON data, bundle, npm scripts, README in Sinhala",
+   "coveredBy": [
+    "package.json",
+    "scripts/bundle.js",
+    "README.md"
+   ]
+  },
+  {
+   "id": "REQ-16",
+   "group": "Live data",
+   "en": "Get live data: vehicles, workers, alerts, picks (REST snapshot + SSE stream)",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "schema/live.schema.json"
+   ]
+  },
+  {
+   "id": "REQ-17",
+   "group": "Live data",
+   "en": "Pass data in: create pick orders for chosen items, push external telemetry",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "schema/live.schema.json"
+   ]
+  },
+  {
+   "id": "REQ-18",
+   "group": "Live data",
+   "en": "Picked items show on the map (bay highlight, vehicle link) and stock quantity drops live",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-19",
+   "group": "Stock level",
+   "en": "Each bin/bay has a capacity; colour shows Full / Half / Low / 1-2 items / Empty and the free (empty) space as a dashed outline",
+   "coveredBy": [
+    "data/locations.json#capacity",
+    "data/meta.json#binCapacity",
+    "data/meta.json#stockLevels",
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-20",
+   "group": "Stock level",
+   "en": "Per bin movement data: sold, returned, adjusted",
+   "coveredBy": [
+    "data/locations.json#sold",
+    "data/locations.json#returned",
+    "data/locations.json#adjusted",
+    "data/meta.json#movementFields"
+   ]
+  },
+  {
+   "id": "REQ-21",
+   "group": "Tooltip",
+   "en": "Custom tooltip: items count, empty space, bins used, 4x2 bin colour grid, sold/returned/adjusted, top items; also vehicle and worker tooltips",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-22",
+   "group": "UI",
+   "en": "Reference-style UI with managed strokes (thin aisles, constant pixel widths, adjustable at run time)",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/index.html"
+   ]
+  },
+  {
+   "id": "REQ-23",
+   "group": "Live data",
+   "en": "Stock movement API: return, adjust, sale, receive; live fill endpoint for map colours",
+   "coveredBy": [
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-24",
+   "group": "Gates",
+   "en": "Each warehouse has 3 or 5 inbound and 3 or 5 outbound gates at different places (walls), shown on the map",
+   "coveredBy": [
+    "data/warehouses.json#docks",
+    "data/meta.json#gateRule",
+    "scripts/generate-data.js",
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-25",
+   "group": "Gates",
+   "en": "Collect gate data (trucks, pallets, queue, status) live: GET /api/gates, POST /api/gates/events; badges + tooltip on the map",
+   "coveredBy": [
+    "data/meta.json#gateFields",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-26",
+   "group": "UI",
+   "en": "Routes and border drawn with 1 px strokes by default",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/index.html"
+   ]
+  },
+  {
+   "id": "REQ-27",
+   "group": "UI",
+   "en": "All icons from Hugeicons (MIT, @hugeicons/core-free-icons) bundled in src/icons.js",
+   "coveredBy": [
+    "src/icons.js",
+    "src/ICONS-LICENSE.md"
+   ]
+  },
+  {
+   "id": "REQ-28",
+   "group": "Provider",
+   "en": "Package is a map provider: one call mounts the map, loads layout, streams live data and stock colours",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/index.html"
+   ]
+  },
+  {
+   "id": "REQ-29",
+   "group": "Provider",
+   "en": "Show/hide variables for every part of the map and tooltip (header, pills, legend, gates, vehicles, tooltip sections ...)",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/console.html"
+   ]
+  },
+  {
+   "id": "REQ-30",
+   "group": "UI",
+   "en": "All UI text and data in English; Google Sans font stack",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "data/items.json"
+   ]
+  },
+  {
+   "id": "REQ-31",
+   "group": "Gates",
+   "en": "Gates keep a gap from the wall; a door opening and connector are drawn on the wall",
+   "coveredBy": [
+    "scripts/generate-data.js",
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-32",
+   "group": "Robots",
+   "en": "Robots (AGV) are shown only when robot data arrives (battery, state, mode, model); chargers are shown only when robots are present",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "scripts/live-server.js",
+    "schema/live.schema.json"
+   ]
+  },
+  {
+   "id": "REQ-33",
+   "group": "Routes",
+   "en": "Vehicles only drive on aisles and never enter or touch a rack (racks keep a clearance; checked by validate and check-live)",
+   "coveredBy": [
+    "scripts/generate-data.js",
+    "scripts/validate.js",
+    "scripts/check-live.js"
+   ]
+  },
+  {
+   "id": "REQ-34",
+   "group": "Gates",
+   "en": "IN and OUT gates have their own colours (IN green, OUT indigo)",
+   "coveredBy": [
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-35",
+   "group": "Routes",
+   "en": "Every aisle is two one-way roads drawn with 1 px lines: the go road solid, the come road dashed",
+   "coveredBy": [
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-36",
+   "group": "Gates",
+   "en": "Gates have an open / closed status variable; closed gates are shown disabled and get no traffic or deliveries",
+   "coveredBy": [
+    "data/warehouses.json#status",
+    "src/warehouse-map.js",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-37",
+   "group": "Parking",
+   "en": "Forklift and robot parking areas with slots; idle vehicles park there and leave when a pick is assigned",
+   "coveredBy": [
+    "data/warehouses.json#parking",
+    "src/warehouse-map.js",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-38",
+   "group": "Picking",
+   "en": "Picking rules and traffic control in data/rules.json: nearest picker, forklift first or robot, one vehicle per bay, collect at the aisle point of the bay, deliver to an open outbound gate, right-hand lanes, safe gap, junction queue",
+   "coveredBy": [
+    "data/rules.json",
+    "scripts/live-server.js",
+    "scripts/check-live.js"
+   ]
+  },
+  {
+   "id": "REQ-39",
+   "group": "Picking",
+   "en": "Pick at the best point: the aisle point nearest the bay, only bays that face an aisle, never from a parking spur; the picker stands on the bay side",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "data/rules.json",
+    "scripts/check-live.js"
+   ]
+  },
+  {
+   "id": "REQ-40",
+   "group": "Tooltip",
+   "en": "Forklift, robot and employee tooltips show item, quantity, location and step, or Empty; tooltips have no shadow",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-41",
+   "group": "Routes",
+   "en": "Forklifts, robots and employees all use the go (solid) and come (dashed) roads; roads are 1.7 m apart and closed at their ends; parking spurs are roads too",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "scripts/live-server.js",
+    "data/rules.json"
+   ]
+  },
+  {
+   "id": "REQ-42",
+   "group": "Gates",
+   "en": "Every closed gate has a reason; the tooltip shows why it is closed; the reason can be set live",
+   "coveredBy": [
+    "data/warehouses.json#closedReason",
+    "src/warehouse-map.js",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-43",
+   "group": "Fleet",
+   "en": "Number of forklifts, robots and employees, and the order rate, are data (fleet.json, rules.json), not fixed in code; parking must fit the fleet",
+   "coveredBy": [
+    "data/fleet.json",
+    "data/rules.json",
+    "scripts/validate.js"
+   ]
+  },
+  {
+   "id": "REQ-44",
+   "group": "Routes",
+   "en": "Road ends are closed with a rounded U-turn",
+   "coveredBy": [
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-45",
+   "group": "Carts",
+   "en": "Hand carts for employees (not vehicles): cart stands in small stores beside racks, carts one after the other; employees take a cart, push it to the bay and back to the gate, then return it",
+   "coveredBy": [
+    "data/warehouses.json#cartStands",
+    "scripts/live-server.js",
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-46",
+   "group": "Routes",
+   "en": "Roads run straight into a gate box (no cap or connector at gates); only parking spur ends are closed with a rounded U-turn",
+   "coveredBy": [
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-47",
+   "group": "Identity",
+   "en": "Employees, forklifts, robots and carts have a generated code and a name; tooltips show them (employee details, forklift no., robot no., cart no.); names can be changed",
+   "coveredBy": [
+    "data/identities.json",
+    "scripts/live-server.js",
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-48",
+   "group": "Fleet",
+   "en": "Employee, forklift, robot and cart counts can be requested and changed while the server runs (GET/POST /api/fleet), within parking and cart-stand capacity",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "viewer/console.html",
+    "scripts/check-fleet.js"
+   ]
+  },
+  {
+   "id": "REQ-49",
+   "group": "Routes",
+   "en": "Go road is dashed, come road is solid; roads join with curved corners at T junctions AND at 90 degree bends (inside and outside)",
+   "coveredBy": [
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-50",
+   "group": "Traffic",
+   "en": "Side of the road comes from the country of the warehouse (left or right), as a 1 / 0 variable that can be requested and changed (GET/POST /api/traffic)",
+   "coveredBy": [
+    "data/countries.json",
+    "scripts/live-server.js",
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-51",
+   "group": "Fleet",
+   "en": "A forklift needs a driver who is one of the employees; the driver is drawn as the forklift, not as a walking employee; employee counts are managed by request",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "data/fleet.json",
+    "scripts/validate.js"
+   ]
+  },
+  {
+   "id": "REQ-52",
+   "group": "Employees",
+   "en": "The name of the employee who rides a forklift is shown on the forklift (label and tooltip)",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-53",
+   "group": "Rest room",
+   "en": "Rest rooms with seats and a cart stand next to them; employees with no work wait there instead of wandering; they come out when a request arrives",
+   "coveredBy": [
+    "data/warehouses.json#restRooms",
+    "scripts/live-server.js",
+    "src/warehouse-map.js",
+    "scripts/check-live.js"
+   ]
+  },
+  {
+   "id": "REQ-54",
+   "group": "Packing",
+   "en": "Orders are picked and then packed: packing stations near the outbound gates, a packer from the rest room packs and dispatches to an open gate",
+   "coveredBy": [
+    "data/warehouses.json#packStations",
+    "data/rules.json",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-55",
+   "group": "Roads",
+   "en": "All roads form one connected network (checked), parking and rest room roads start on an aisle; carts move with their employee, parking slots use the parking road",
+   "coveredBy": [
+    "scripts/validate.js",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-56",
+   "group": "Roads",
+   "en": "Go (dashed) leads away from the rest room, come (solid) leads back; a picker always stands on the go road while picking",
+   "coveredBy": [
+    "scripts/generate-data.js",
+    "scripts/live-server.js",
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-57",
+   "group": "Carts",
+   "en": "Employees take a cart from the nearest stand that has one and leave it in the nearest free stand slot after the work (slots are reserved, never double booked)",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "scripts/check-live.js"
+   ]
+  },
+  {
+   "id": "REQ-58",
+   "group": "Robots",
+   "en": "Robots take the light orders first so they are used, not only forklifts",
+   "coveredBy": [
+    "data/rules.json",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-59",
+   "group": "Roads",
+   "en": "The rest room and every packing station have their own short road from an aisle; no aisle runs through a room (checked)",
+   "coveredBy": [
+    "scripts/generate-data.js",
+    "scripts/validate.js"
+   ]
+  },
+  {
+   "id": "REQ-60",
+   "group": "Rest room",
+   "en": "Rest room details (where, size, area, door, seats, capacity) are in the JSON, in an API and in the tooltip",
+   "coveredBy": [
+    "data/rest-rooms.json",
+    "data/warehouses.json#restRooms",
+    "schema/warehouse.schema.json",
+    "src/warehouse-map.js",
+    "viewer/console.html"
+   ]
+  },
+  {
+   "id": "REQ-61",
+   "group": "UI",
+   "en": "Header pills open drop-down lists with live data, custom warehouse select menu, redesigned legend and bottom controls, no box shadows",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "src/icons.js"
+   ]
+  },
+  {
+   "id": "REQ-62",
+   "group": "Employees",
+   "en": "All employees wait in the rest room; a forklift driver walks from the rest room to the parked forklift, drives, parks it and walks back to the rest room",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "scripts/check-live.js",
+    "scripts/check-fleet.js"
+   ]
+  },
+  {
+   "id": "REQ-63",
+   "group": "UI",
+   "en": "Light and dark mode: theme option (light, dark, auto), setTheme API, URL parameter, toggle button; header pills are neutral grey and black like the buttons and only Live is red",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "src/icons.js",
+    "viewer/index.html",
+    "viewer/console.html"
+   ]
+  },
+  {
+   "id": "REQ-64",
+   "group": "Documentation",
+   "en": "Full documentation page in English and Sinhala with a language selector",
+   "coveredBy": [
+    "docs/index.html",
+    "README.md"
+   ]
+  },
+  {
+   "id": "REQ-65",
+   "group": "Documentation",
+   "en": "Documentation covers use in another project (3 options), the layout and live data to pass, how live works, colour options and panels with code, VS Code style code and terminal windows, and diagrams",
+   "coveredBy": [
+    "docs/index.html",
+    "scripts/live-server.js"
+   ]
+  },
+  {
+   "id": "REQ-66",
+   "group": "Documentation",
+   "en": "Documentation is full width; shows which features are enabled (numbered picture, live playground on the real map); real API outputs; guides for ASP.NET Core / Razor, Blazor, Laravel, React, Python and Flutter; Windows, Linux and macOS install and service guides",
+   "coveredBy": [
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "REQ-67",
+   "group": "Package",
+   "en": "Installable npm / git package: exports map, React component, TypeScript types, server command, tested with npm pack and a clean install",
+   "coveredBy": [
+    "package.json",
+    "react/index.js",
+    "types/index.d.ts",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "REQ-68",
+   "group": "Server",
+   "en": "API key for POST, rate limit, CORS setting, body size limit, nosniff header",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "test/api.test.js"
+   ]
+  },
+  {
+   "id": "REQ-69",
+   "group": "Server",
+   "en": "External data mode (no simulation), external row time-out, outside systems can drive orders (picks/update)",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "test/api.test.js"
+   ]
+  },
+  {
+   "id": "REQ-70",
+   "group": "Server",
+   "en": "Saved state (stock, gates, names) survives a restart; health and report endpoints",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "test/api.test.js"
+   ]
+  },
+  {
+   "id": "REQ-71",
+   "group": "Quality",
+   "en": "28 automatic tests, 17 browser self-test checks with a 1000-marker load test, CI on 3 systems x 3 Node versions",
+   "coveredBy": [
+    "test/",
+    "viewer/selftest.html"
+   ]
+  },
+  {
+   "id": "REQ-72",
+   "group": "UI",
+   "en": "Touch pinch zoom and tap tooltip, keyboard pan and zoom, cheaper marker updates",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/selftest.html"
+   ]
+  },
+  {
+   "id": "REQ-73",
+   "group": "Examples",
+   "en": "Runnable Python (FastAPI) and C# (ASP.NET Core) backends tested against the real map",
+   "coveredBy": [
+    "examples/",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "REQ-74",
+   "group": "Navigation",
+   "en": "Click a forklift / robot / employee: blue route line, numbered stops, next-pick card, tooltip rows; batches of up to 3 nearby orders",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "src/warehouse-map.js"
+   ]
+  },
+  {
+   "id": "REQ-75",
+   "group": "Navigation",
+   "en": "Drive mode: camera follows the marker and the map turns to its heading (Google Maps style); enable per kind (employee / forklift / robot / any list) with routeLine and drive options",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/selftest.html"
+   ]
+  },
+  {
+   "id": "REQ-76",
+   "group": "Tools",
+   "en": "Warehouse designer page: sizes of warehouse, bin, shelf, bay and rack, racks, routes, gates; live plan with dimensions, real map preview, rack side view, JSON export",
+   "coveredBy": [
+    "designer/index.html",
+    "test/package.test.js"
+   ]
+  },
+  {
+   "id": "REQ-77",
+   "group": "Documentation",
+   "en": "Docs as a React site (categories, search, themes) in English, Sinhala, Tamil (partly) and Hindi (partly); new guides for plain HTML/JS, Node.js and PHP",
+   "coveredBy": [
+    "docs-src/",
+    "docs/index.html"
+   ]
+  },
+  {
+   "id": "REQ-78",
+   "group": "Navigation",
+   "en": "Drive mode in 3D (tilt), turn-by-turn direction card with arrows, arrival/time/distance card, spoken directions (mutable), employee / driver side card; per-kind enable",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/selftest.html"
+   ]
+  },
+  {
+   "id": "REQ-79",
+   "group": "Data",
+   "en": "Backend picks: POST /api/picks/assign and /api/picks/picked move a unit on to its next item; next pick, route line and tooltip for external units",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "test/api.test.js"
+   ]
+  },
+  {
+   "id": "REQ-80",
+   "group": "Data",
+   "en": "Optional employee mobile number (phone) shown in tooltip, card and drive side card; set with /api/identity or /api/live",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "test/api.test.js"
+   ]
+  },
+  {
+   "id": "REQ-81",
+   "group": "Routes",
+   "en": "A unit changes lane gradually after a pick instead of jumping to the other road",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "test/api.test.js"
+   ]
+  },
+  {
+   "id": "REQ-82",
+   "group": "Tools",
+   "en": "Designer accepts any warehouse outline (presets, typed points, ?outline= in the address, designer.setOutline)",
+   "coveredBy": [
+    "designer/index.html",
+    "test/package.test.js"
+   ]
+  },
+  {
+   "id": "REQ-83",
+   "group": "Views",
+   "en": "Manager, employee, forklift-driver and robot screens (view + unit), auto drive, per-view enabled / disabled features",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/selftest.html"
+   ]
+  },
+  {
+   "id": "REQ-84",
+   "group": "Cards",
+   "en": "Pick card with Picked button that posts the package to /api/picks/picked and raises picked / pickresult; click card in the same design; stats card optional",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/selftest.html"
+   ]
+  },
+  {
+   "id": "REQ-85",
+   "group": "Traffic",
+   "en": "Drive mode shows a traffic card: \"Slow down - vehicle ahead\" (with voice) or \"Road clear\"",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/selftest.html"
+   ]
+  },
+  {
+   "id": "REQ-86",
+   "group": "Data",
+   "en": "Identity badge and forklift operator in your own live rows; badges drawn on markers",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "test/api.test.js"
+   ]
+  },
+  {
+   "id": "REQ-87",
+   "group": "3D",
+   "en": "Sharp 3D drive camera with ground colour and haze (no white gap, cards never clipped); oblique fallback",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/selftest.html"
+   ]
+  },
+  {
+   "id": "REQ-88",
+   "group": "Voice",
+   "en": "Spoken directions that work (unlocked by the first tap), woman or man voice (voiceGender), defaults from the server settings (ui in data/server.json)",
+   "coveredBy": [
+    "src/warehouse-map.js",
+    "viewer/selftest.html"
+   ]
+  },
+  {
+   "id": "REQ-89",
+   "group": "Batches",
+   "en": "Order number and batch number per employee / forklift / robot: made by the simulator, passed with your live data (order, batch, assign), shown in tooltip, cards and the picked package",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "test/api.test.js"
+   ]
+  },
+  {
+   "id": "REQ-90",
+   "group": "Security",
+   "en": "Security review: no path traversal, security headers + CSP, key rules, limits, no listening on the network without a key, escaped / numeric live data, HIDE_PHONES, non-root Docker",
+   "coveredBy": [
+    "scripts/live-server.js",
+    "test/api.test.js",
+    "viewer/selftest.html"
+   ]
+  }
+ ]
+}

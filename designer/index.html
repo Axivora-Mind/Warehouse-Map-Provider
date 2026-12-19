@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse designer</title>
+<style>
+:root{--bg:#f8f9fa;--card:#fff;--fg:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--blue-soft:#e8f0fe;--red:#d93025;--amber:#b06000;--green:#188038;--hover:#f1f3f4}
+@media (prefers-color-scheme:dark){:root{--bg:#202124;--card:#292a2d;--fg:#e8eaed;--muted:#9aa0a6;--line:#3c4043;--blue:#8ab4f8;--blue-soft:#1e3a5f;--red:#f28b82;--amber:#fdd663;--green:#81c995;--hover:#35363a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 'Google Sans','Product Sans',Roboto,'Segoe UI','Noto Sans Sinhala',Arial,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:0 16px;height:56px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
+header h1{font-size:19px;font-weight:400;margin:0;flex:1}
+header a,header button{font:inherit;font-size:13px;color:var(--blue);background:none;border:1px solid var(--line);border-radius:18px;padding:5px 14px;cursor:pointer;text-decoration:none}
+header a:hover,header button:hover{background:var(--blue-soft)}
+main{flex:1;display:grid;grid-template-columns:330px 1fr 300px;min-height:0}
+aside{background:var(--card);overflow:auto;padding:0 0 30px}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between}
+summary::after{content:"+";color:var(--muted);font-weight:400;font-size:18px}details[open] summary::after{content:"-"}
+.body{padding:0 16px 14px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 2px}
+input,select,textarea{width:100%;font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:5px 8px;height:30px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button.b{font:inherit;font-size:13px;height:30px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--blue);padding:0 12px;cursor:pointer}
+button.b:hover{background:var(--blue-soft)}button.b.p{background:var(--blue);border-color:var(--blue);color:#fff}button.b.d{color:var(--red)}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--fg)}.chk input{width:auto;height:auto}
+.item{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin:6px 0;cursor:pointer;font-size:13px}
+.item.on{border-color:var(--blue);background:var(--blue-soft)}.item i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #0003}.item span{flex:1}.item small{color:var(--muted)}
+#center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:2px;background:var(--card);border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{font:inherit;font-size:14px;border:0;background:none;color:var(--muted);padding:12px 14px;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.view{flex:1;min-height:0;position:relative;display:none;background:var(--bg)}.view.on{display:block}
+.view svg{width:100%;height:100%;display:block}
+#preview{position:absolute;inset:0}
+#json{position:absolute;inset:0;display:flex;flex-direction:column;padding:10px;gap:8px}
+#json textarea{flex:1;height:auto;font:12px/1.5 Consolas,monospace;resize:none}
+.stat{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;border-bottom:1px dashed var(--line)}.stat b{font-weight:600}
+.warn{padding:8px 10px;border-radius:6px;font-size:13px;margin:6px 0;border:1px solid var(--line)}.warn.w{background:#fef7e0;color:#7a4f01;border-color:#f9e29c}.warn.e{background:#fce8e6;color:#a50e0e;border-color:#f4b4ae}.warn.ok{background:#e6f4ea;color:#137333;border-color:#a8dab5}
+@media (prefers-color-scheme:dark){.warn.w{background:#3c3a24;color:#fdd663}.warn.e{background:#3c2321;color:#f28b82}.warn.ok{background:#1f3a2a;color:#81c995}}
+h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 16px 6px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+text{font-family:inherit}
+@media(max-width:1100px){main{grid-template-columns:290px 1fr}#right{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Warehouse designer <span style="color:var(--muted);font-size:14px">- set the sizes, see the design change live, export the JSON</span></h1>
+  <button id="btnSample" type="button">Load sample</button>
+  <button id="btnReset" type="button">New</button>
+  <a href="../docs/#/data/datalayout">Documentation</a>
+</header>
+<main>
+<aside id="left">
+  <details open><summary>1. Warehouse</summary><div class="body">
+    <div class="row"><div><label>Code</label><input id="code"></div><div><label>Floor</label><input id="floor"></div></div>
+    <label>Name</label><input id="name">
+    <div class="row"><div><label>Width (m)</label><input id="w" type="number" min="10" step="1"></div><div><label>Depth / height (m)</label><input id="h" type="number" min="10" step="1"></div></div>
+    <label>Shape</label><select id="shape"><option value="rectangle">Rectangle</option><option value="L-shape">L-shape (one corner cut out)</option><option value="custom">Custom outline (any shape you pass)</option></select>
+    <div id="cutBox" class="row3" style="display:none"><div><label>Cut width (m)</label><input id="cw" type="number" min="1" step="1"></div><div><label>Cut depth (m)</label><input id="ch" type="number" min="1" step="1"></div><div><label>Corner</label><select id="cc"><option value="bottom-right">bottom-right</option><option value="top-right">top-right</option><option value="bottom-left">bottom-left</option><option value="top-left">top-left</option></select></div></div>
+    <div id="customBox" style="display:none"><label>Start from a preset</label><select id="preset"><option value="">choose...</option><option value="rect">Rectangle</option><option value="T">T-shape</option><option value="U">U-shape</option><option value="plus">Cross (plus)</option><option value="step">Step (Z)</option><option value="oct">Octagon (cut corners)</option><option value="trap">Trapezoid</option></select>
+      <label>Corner points, clockwise, in metres (x,y x,y ...)</label><textarea id="pts" rows="4" spellcheck="false" style="width:100%"></textarea><div class="hint" id="ptsMsg"></div></div>
+    <div class="hint">x goes right and y goes down, in metres from the top-left corner. Width and depth follow the outline when it is custom.</div>
+  </div></details>
+  <details open><summary>2. Bin, shelf and bay sizes</summary><div class="body">
+    <div class="row3"><div><label>Bin width (cm)</label><input id="bw" type="number" min="10" step="5"></div><div><label>Bin depth (cm)</label><input id="bd" type="number" min="10" step="5"></div><div><label>Bin height (cm)</label><input id="bh" type="number" min="10" step="5"></div></div>
+    <div class="row"><div><label>Shelf height step (cm)</label><input id="sp" type="number" min="20" step="5"></div><div><label>Base clearance (cm)</label><input id="bc" type="number" min="0" step="5"></div></div>
+    <div class="hint">The map draws every bay with <b>4 shelves x 2 bins</b>, so these two numbers are fixed.</div>
+    <label class="chk"><input id="derive" type="checkbox"> <span>Bay size from the bin size (bay = 2 bins wide x 1 bin deep)</span></label>
+  </div></details>
+  <details open><summary>3. Racks</summary><div class="body">
+    <div id="rackList"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="b p" id="addRack" type="button">Add rack</button><button class="b" id="addGrid" type="button">Add a block of racks</button></div>
+    <div class="hint">Click a rack in the plan to edit it, drag it to move it.</div>
+  </div></details>
+  <details open><summary>4. Routes (aisles)</summary><div class="body">
+    <div id="aisleList"></div>
+    <div class="row"><button class="b p" id="addH" type="button">Add horizontal aisle</button><button class="b p" id="addV" type="button">Add vertical aisle</button></div>
+    <div class="hint">Every aisle becomes two one-way roads: <b>go</b> (dashed) and <b>come</b> (solid), 0.6 m either side of the line.</div>
+  </div></details>
+  <details open><summary>5. Gates</summary><div class="body">
+    <div id="gateList"></div>
+    <div class="row3"><div><label>Type</label><select id="gt"><option value="inbound">IN</option><option value="outbound">OUT</option></select></div><div><label>Wall</label><select id="gs"><option>left</option><option>right</option><option>top</option><option>bottom</option></select></div><div><label>Position (m)</label><input id="gp" type="number" step="0.5" value="10"></div></div>
+    <button class="b p" id="addGate" type="button" style="margin-top:8px">Add gate</button>
+    <div class="hint">Position = distance along the wall from the top / left. 3 or 5 IN and 3 or 5 OUT gates are recommended.</div>
+  </div></details>
+</aside>
+<section id="center">
+  <div class="tabs"><button data-v="plan" class="on" type="button">Plan with sizes</button><button data-v="map" type="button">Map preview</button><button data-v="side" type="button">Rack side view</button><button data-v="json" type="button">JSON</button></div>
+  <div class="view on" id="v-plan"><svg id="plan"></svg></div>
+  <div class="view" id="v-map"><div id="preview"></div></div>
+  <div class="view" id="v-side"><svg id="side"></svg></div>
+  <div class="view" id="v-json"><div id="json"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b p" id="dl" type="button">Download warehouse JSON</button><button class="b" id="dlData" type="button">Download { warehouses, rackTypes, items }</button><button class="b" id="cp" type="button">Copy</button><button class="b" id="imp" type="button">Import from the box below</button></div><textarea id="jsonBox" spellcheck="false"></textarea><div class="hint">Edit the JSON and press "Import" to load it back. The file works with <code>WarehouseMap.mount(el, { data })</code> and as an entry of <code>data/warehouses.json</code> (add stock with the generator for a full package).</div></div></div>
+</section>
+<aside id="right">
+  <h3>Totals</h3><div class="body" id="stats"></div>
+  <h3>Checks</h3><div class="body" id="checks"></div>
+  <h3>Selected</h3><div class="body" id="inspector"><div class="hint">Nothing selected. Click a rack in the plan.</div></div>
+</aside>
+</main>
+<script src="../src/icons.js"></script>
+<script src="../src/warehouse-map.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); }, NS = 'http://www.w3.org/2000/svg';
+var TYPES = [{ type: 'pallet', name: 'Pallet rack', color: '#a9bad4' }, { type: 'bulk', name: 'Bulk floor', color: '#8dc490' }, { type: 'shelf', name: 'Shelving', color: '#dcb88c' }, { type: 'cold', name: 'Cold rack', color: '#a6d5e3' }];
+var colorOf = function (t) { var x = TYPES.filter(function (y) { return y.type === t; })[0]; return x ? x.color : '#ccc'; };
+var r2 = function (n) { return Math.round(n * 100) / 100; }, pad3 = function (n) { return String(n).padStart(3, '0'); };
+
+/* ---------------- state ---------------- */
+function sample() {
+  return { code: 'D1', name: 'My warehouse', floor: 'Floor 1', w: 60, h: 40, shape: 'rectangle', cw: 20, ch: 14, cc: 'bottom-right',
+    bin: { w: 60, d: 100, h: 40 }, pitch: 50, base: 15, derive: true,
+    racks: [{ id: 'R01', type: 'pallet', x: 6, y: 5, cols: 16, rows: 4, bw: 1.2, bh: 1 }, { id: 'R02', type: 'shelf', x: 6, y: 19.5, cols: 16, rows: 4, bw: 1.2, bh: 1 }, { id: 'R03', type: 'bulk', x: 34, y: 5, cols: 14, rows: 4, bw: 1.2, bh: 1 }, { id: 'R04', type: 'cold', x: 34, y: 19.5, cols: 14, rows: 4, bw: 1.2, bh: 1 }],
+    aisles: [{ x1: 4, y1: 15.5, x2: 56, y2: 15.5 }, { x1: 4, y1: 31, x2: 56, y2: 31 }, { x1: 30, y1: 4, x2: 30, y2: 36 }],
+    gates: [{ type: 'inbound', side: 'left', pos: 12 }, { type: 'inbound', side: 'left', pos: 24 }, { type: 'inbound', side: 'left', pos: 33 }, { type: 'outbound', side: 'right', pos: 12 }, { type: 'outbound', side: 'right', pos: 24 }, { type: 'outbound', side: 'bottom', pos: 45 }] };
+}
+var S; try { S = JSON.parse(localStorage.getItem('wm-designer')); } catch (e) { S = null; } if (!S || !S.racks) S = sample(); else { S.code = safeId(S.code, 12) || 'D1'; S.racks.forEach(function (r) { r.id = safeId(r.id); }); }
+var sel = null;                                              // selected rack index
+
+/* ---------------- build the layout JSON ---------------- */
+function safeId(v, n) { return String(v == null ? '' : v).replace(/[^A-Za-z0-9_.-]/g, '').slice(0, n || 24); }      // ids and codes: letters, digits and _ . - only (they are drawn into the page)
+function parsePts(text) {                                    // "0,0 60,0 60,30 ..." or [[0,0],[60,0],...] -> [[x,y],...] or null
+  var n = String(text).match(/-?\d+(?:\.\d+)?/g); if (!n || n.length < 6 || n.length % 2) return null;
+  var p = []; for (var i = 0; i < n.length; i += 2) p.push([+n[i], +n[i + 1]]); return p;
+}
+function preset(name, W, H) {
+  var P = { rect: [[0, 0], [1, 0], [1, 1], [0, 1]], T: [[0, 0], [1, 0], [1, .4], [.7, .4], [.7, 1], [.3, 1], [.3, .4], [0, .4]], U: [[0, 0], [.3, 0], [.3, .6], [.7, .6], [.7, 0], [1, 0], [1, 1], [0, 1]],
+    plus: [[.33, 0], [.67, 0], [.67, .33], [1, .33], [1, .67], [.67, .67], [.67, 1], [.33, 1], [.33, .67], [0, .67], [0, .33], [.33, .33]], step: [[0, 0], [.6, 0], [.6, .4], [1, .4], [1, 1], [.4, 1], [.4, .6], [0, .6]],
+    trap: [[.15, 0], [.85, 0], [1, 1], [0, 1]] };
+  if (name === 'oct') { var c = Math.min(W, H) * .2; return [[c, 0], [W - c, 0], [W, c], [W, H - c], [W - c, H], [c, H], [0, H - c], [0, c]].map(function (p) { return [r2(p[0]), r2(p[1])]; }); }
+  return (P[name] || P.rect).map(function (p) { return [r2(p[0] * W), r2(p[1] * H)]; });
+}
+function setCustom(pts) {                                    // use these corner points as the warehouse outline (also: designer.setOutline)
+  var mx = 0, my = 0; pts.forEach(function (p) { mx = Math.max(mx, p[0]); my = Math.max(my, p[1]); });
+  S.shape = 'custom'; S.outline = pts; S.w = r2(mx); S.h = r2(my);
+}
+function outline(s) {
+  var W = s.w, H = s.h; if (s.shape === 'custom' && s.outline && s.outline.length >= 3) return s.outline;
+  if (s.shape !== 'L-shape') return [[0, 0], [W, 0], [W, H], [0, H]];
+  var cw = Math.min(s.cw, W - 1), ch = Math.min(s.ch, H - 1);
+  if (s.cc === 'bottom-right') return [[0, 0], [W, 0], [W, H - ch], [W - cw, H - ch], [W - cw, H], [0, H]];
+  if (s.cc === 'bottom-left') return [[0, 0], [W, 0], [W, H], [cw, H], [cw, H - ch], [0, H - ch]];
+  if (s.cc === 'top-right') return [[0, 0], [W - cw, 0], [W - cw, ch], [W, ch], [W, H], [0, H]];
+  return [[cw, 0], [W, 0], [W, H], [0, H], [0, ch], [cw, ch]];
+}
+function polyArea(p) { var a = 0; for (var i = 0; i < p.length; i++) { var q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(a) / 2; }
+function bayOf(s, r) { return s.derive ? { w: r2(2 * s.bin.w / 100), h: r2(s.bin.d / 100) } : { w: r.bw, h: r.bh }; }
+function build(s) {
+  var racks = s.racks.map(function (r) {
+    var b = bayOf(s, r), bays = r.cols * r.rows, size = { w: r2(r.cols * b.w), h: r2(r.rows * b.h) }, list = [];
+    for (var row = 0; row < r.rows; row++) for (var col = 0; col < r.cols; col++) list.push({ bay: row * r.cols + col + 1, col: col + 1, row: row + 1, x: r2(r.x + col * b.w), y: r2(r.y + row * b.h), w: b.w, h: b.h });
+    return { id: r.id, type: r.type, position: { x: r.x, y: r.y }, grid: { cols: r.cols, rows: r.rows }, bay: b, size: size, bays: bays, shelves: bays * 4, bins: bays * 8,
+      bounds: { x1: r.x, y1: r.y, x2: r2(r.x + size.w), y2: r2(r.y + size.h), cx: r2(r.x + size.w / 2), cy: r2(r.y + size.h / 2) },
+      corners: [[r.x, r.y], [r2(r.x + size.w), r.y], [r2(r.x + size.w), r2(r.y + size.h)], [r.x, r2(r.y + size.h)]], orientation: size.w >= size.h ? 'horizontal' : 'vertical', zone: 'Main storage',
+      locationRange: { first: s.code + '-' + r.id + '-BY001-S1-BN1', last: s.code + '-' + r.id + '-BY' + pad3(bays) + '-S4-BN2' }, bayList: list };
+  });
+  var count = { inbound: 0, outbound: 0 };
+  var docks = s.gates.map(function (g) {
+    var n = ++count[g.type], long = g.side === 'left' || g.side === 'right', gw = long ? 3.6 : 8, gh = long ? 8 : 3.6, x, y;
+    if (g.side === 'left') { x = 1.6; y = g.pos - 4; } else if (g.side === 'right') { x = s.w - 5.2; y = g.pos - 4; } else if (g.side === 'top') { x = g.pos - 4; y = 1.6; } else { x = g.pos - 4; y = s.h - 5.2; }
+    return { id: s.code + '-' + (g.type === 'inbound' ? 'IN' : 'OUT') + '-' + n, label: (g.type === 'inbound' ? 'IN ' : 'OUT ') + n, type: g.type, side: g.side, wall: g.side === 'left' ? 0 : g.side === 'right' ? s.w : g.side === 'top' ? 0 : s.h, status: 'open', x: r2(x), y: r2(y), w: gw, h: gh, center: { x: r2(x + gw / 2), y: r2(y + gh / 2) } };
+  });
+  var lanes = s.aisles.map(function (a, i) { return { id: s.code + '-A' + String(i + 1).padStart(2, '0'), name: 'Aisle ' + (i + 1), kind: 'aisle', widthM: 3.2, points: [[a.x1, a.y1], [a.x2, a.y2]], lengthM: r2(Math.hypot(a.x2 - a.x1, a.y2 - a.y1)) }; });
+  var o = outline(s), bays = racks.reduce(function (a, r) { return a + r.bays; }, 0);
+  return { code: s.code, name: s.name, floor: s.floor, size: { w: s.w, h: s.h }, areaM2: r2(polyArea(o)), shape: s.shape, bounds: { x1: 0, y1: 0, x2: s.w, y2: s.h },
+    map: { coordinateOrigin: 'top-left', viewBox: '0 0 ' + s.w + ' ' + s.h }, outline: o, zones: [], lanes: lanes, docks: docks, spots: [], racks: racks,
+    totals: { racks: racks.length, bays: bays, bins: bays * 8, filledBins: 0, emptyBins: bays * 8 } };
+}
+
+/* ---------------- checks ---------------- */
+function inPoly(pt, poly) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+function checks(w) {
+  var out = [], R = w.racks;
+  R.forEach(function (r, i) {
+    if (!r.corners.every(function (c) { return inPoly(c, w.outline) || c[0] <= 0 || c[1] <= 0 || c[0] >= w.size.w || c[1] >= w.size.h; })) out.push(['e', 'Rack ' + r.id + ' is outside the walls.', i]);
+    for (var j = i + 1; j < R.length; j++) { var q = R[j]; if (r.bounds.x1 < q.bounds.x2 && q.bounds.x1 < r.bounds.x2 && r.bounds.y1 < q.bounds.y2 && q.bounds.y1 < r.bounds.y2) out.push(['e', 'Racks ' + r.id + ' and ' + q.id + ' overlap.', i]); }
+    w.lanes.forEach(function (l) { var a = l.points[0], b = l.points[1], x1 = Math.min(a[0], b[0]) - 1.6 - 1, x2 = Math.max(a[0], b[0]) + 1.6 + 1, y1 = Math.min(a[1], b[1]) - 1.6 - 1, y2 = Math.max(a[1], b[1]) + 1.6 + 1;
+      if (r.bounds.x1 < x2 && x1 < r.bounds.x2 && r.bounds.y1 < y2 && y1 < r.bounds.y2) out.push(['w', 'Rack ' + r.id + ' is closer than 1 m to ' + l.name + ' (the road is 3.2 m wide).', i]); });
+  });
+  var ids = {}; R.forEach(function (r) { if (ids[r.id]) out.push(['e', 'The id ' + r.id + ' is used twice.']); ids[r.id] = 1; });
+  var inb = w.docks.filter(function (d) { return d.type === 'inbound'; }).length, outb = w.docks.length - inb;
+  if (![3, 5].includes(inb)) out.push(['w', inb + ' IN gates (the sample package uses 3 or 5).']);
+  if (![3, 5].includes(outb)) out.push(['w', outb + ' OUT gates (the sample package uses 3 or 5).']);
+  if (!w.lanes.length) out.push(['w', 'There is no aisle: vehicles and people need roads.']);
+  return out;
+}
+
+/* ---------------- drawing helpers ---------------- */
+function mk(tag, attrs, parent, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+function dim(g, x1, y1, x2, y2, label, off, fs) {          // a dimension line with end ticks and a label
+  var horiz = Math.abs(y2 - y1) < 1e-6, c = 'var(--muted)', t = .5;
+  mk('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: c, 'stroke-width': .12 }, g);
+  if (horiz) { mk('line', { x1: x1, y1: y1 - t, x2: x1, y2: y1 + t, stroke: c, 'stroke-width': .12 }, g); mk('line', { x1: x2, y1: y2 - t, x2: x2, y2: y2 + t, stroke: c, 'stroke-width': .12 }, g); mk('text', { x: (x1 + x2) / 2, y: y1 - (off || .7), 'text-anchor': 'middle', 'font-size': fs || 1.5, fill: 'var(--fg)' }, g, label); }
+  else { mk('line', { x1: x1 - t, y1: y1, x2: x1 + t, y2: y1, stroke: c, 'stroke-width': .12 }, g); mk('line', { x1: x2 - t, y1: y2, x2: x2 + t, y2: y2, stroke: c, 'stroke-width': .12 }, g); mk('text', { x: x1 - (off || .7), y: (y1 + y2) / 2, 'text-anchor': 'middle', 'font-size': fs || 1.5, fill: 'var(--fg)', transform: 'rotate(-90 ' + (x1 - (off || .7)) + ' ' + (y1 + y2) / 2 + ')' }, g, label); }
+}
+
+/* ---------------- plan view ---------------- */
+var planSvg = $('plan'), view = null, drag = null;
+function drawPlan() {
+  var w = build(S), W = S.w, H = S.h, warn = checks(w), bad = {}; warn.forEach(function (x) { if (x[2] != null) bad[x[2]] = x[0]; });
+  planSvg.innerHTML = '';
+  var vb = view || { x: -9, y: -9, w: W + 18, h: H + 18 }; planSvg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
+  var g = mk('g', {}, planSvg);
+  mk('polygon', { points: w.outline.map(function (p) { return p.join(','); }).join(' '), fill: 'var(--card)', stroke: 'var(--muted)', 'stroke-width': .25 }, g);
+  for (var gx = 5; gx < W; gx += 5) mk('line', { x1: gx, y1: 0, x2: gx, y2: H, stroke: 'var(--line)', 'stroke-width': .05, opacity: .6 }, g);
+  for (var gy = 5; gy < H; gy += 5) mk('line', { x1: 0, y1: gy, x2: W, y2: gy, stroke: 'var(--line)', 'stroke-width': .05, opacity: .6 }, g);
+  // aisles: a band and the go (dashed) / come (solid) roads
+  w.lanes.forEach(function (l) {
+    var a = l.points[0], b = l.points[1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    mk('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'var(--hover)', 'stroke-width': 3.2, 'stroke-linecap': 'butt' }, g);
+    mk('line', { x1: a[0] - nx * .6, y1: a[1] - ny * .6, x2: b[0] - nx * .6, y2: b[1] - ny * .6, stroke: '#1a73e8', 'stroke-width': .18, 'stroke-dasharray': '.7 .5' }, g);
+    mk('line', { x1: a[0] + nx * .6, y1: a[1] + ny * .6, x2: b[0] + nx * .6, y2: b[1] + ny * .6, stroke: '#d93025', 'stroke-width': .18 }, g);
+    mk('text', { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + (Math.abs(dy) < 1e-6 ? 2.6 : 0), 'font-size': 1.1, fill: 'var(--muted)', 'text-anchor': 'middle' }, g, l.name + ' · ' + l.lengthM + ' m');
+  });
+  // racks
+  w.racks.forEach(function (r, i) {
+    var gr = mk('g', { 'data-i': i, style: 'cursor:move' }, g);
+    mk('rect', { x: r.bounds.x1, y: r.bounds.y1, width: r.size.w, height: r.size.h, fill: colorOf(r.type), stroke: i === sel ? '#1a73e8' : bad[i] === 'e' ? '#d93025' : bad[i] === 'w' ? '#e37400' : '#0003', 'stroke-width': i === sel ? .35 : bad[i] ? .3 : .1, 'stroke-dasharray': bad[i] && i !== sel ? '.6 .4' : '' }, gr);
+    for (var c = 1; c < r.grid.cols; c++) mk('line', { x1: r.bounds.x1 + c * r.bay.w, y1: r.bounds.y1, x2: r.bounds.x1 + c * r.bay.w, y2: r.bounds.y2, stroke: '#fff', 'stroke-width': .07 }, gr);
+    for (var q = 1; q < r.grid.rows; q++) mk('line', { x1: r.bounds.x1, y1: r.bounds.y1 + q * r.bay.h, x2: r.bounds.x2, y2: r.bounds.y1 + q * r.bay.h, stroke: '#fff', 'stroke-width': .07 }, gr);
+    mk('text', { x: r.bounds.x1, y: r.bounds.y1 - .5, 'font-size': 1.2, 'font-weight': 600, fill: 'var(--fg)' }, gr, r.id + ' · ' + r.size.w + ' × ' + r.size.h + ' m · ' + r.bays + ' bays');
+  });
+  // selected rack: dimensions of the rack and of one bay
+  if (sel != null && w.racks[sel]) {
+    var r = w.racks[sel], dg = mk('g', {}, g);
+    dim(dg, r.bounds.x1, r.bounds.y2 + 1.6, r.bounds.x2, r.bounds.y2 + 1.6, 'rack ' + r.size.w + ' m', -1.0, 1.1);
+    dim(dg, r.bounds.x2 + 1.6, r.bounds.y1, r.bounds.x2 + 1.6, r.bounds.y2, 'rack ' + r.size.h + ' m', -.5, 1.1);
+    dim(dg, r.bounds.x1, r.bounds.y1 + r.bay.h / 2, r.bounds.x1 + r.bay.w, r.bounds.y1 + r.bay.h / 2, '', 0, 1);
+    mk('text', { x: r.bounds.x1 + r.bay.w / 2, y: r.bounds.y1 + r.bay.h / 2 - .3, 'text-anchor': 'middle', 'font-size': Math.min(.9, r.bay.w / 4), fill: '#202124' }, dg, 'bay ' + r.bay.w + '×' + r.bay.h);
+  }
+  // gates
+  w.docks.forEach(function (d) {
+    mk('rect', { x: d.x, y: d.y, width: d.w, height: d.h, rx: .4, fill: 'var(--card)', stroke: d.type === 'inbound' ? '#188038' : '#5f6368', 'stroke-width': .2 }, g);
+    mk('text', { x: d.center.x, y: d.center.y + .4, 'text-anchor': 'middle', 'font-size': 1.1, fill: d.type === 'inbound' ? '#188038' : '#5f6368', 'font-weight': 600 }, g, d.label);
+  });
+  // warehouse dimensions
+  var dg2 = mk('g', {}, g);
+  dim(dg2, 0, -3, W, -3, W + ' m', .8, 1.7); dim(dg2, -3, 0, -3, H, H + ' m', .8, 1.7);
+  mk('text', { x: W / 2, y: H + 5.5, 'text-anchor': 'middle', 'font-size': 1.5, fill: 'var(--muted)' }, g, 'floor area ' + w.areaM2 + ' m² · racks cover ' + Math.round(w.racks.reduce(function (a, r) { return a + r.size.w * r.size.h; }, 0) / w.areaM2 * 1000) / 10 + ' %');
+  renderRight(w, warn);
+}
+planSvg.addEventListener('pointerdown', function (e) {
+  var gr = e.target.closest('g[data-i]');
+  if (gr) { sel = +gr.getAttribute('data-i'); var p = pt(e), r = S.racks[sel]; drag = { i: sel, dx: p.x - r.x, dy: p.y - r.y }; planSvg.setPointerCapture(e.pointerId); refreshAll(); }
+  else { sel = null; refreshAll(); }
+});
+planSvg.addEventListener('pointermove', function (e) { if (!drag) return; var p = pt(e), r = S.racks[drag.i]; r.x = Math.round((p.x - drag.dx) * 2) / 2; r.y = Math.round((p.y - drag.dy) * 2) / 2; save(); drawPlan(); renderLists(); renderInspector(); schedulePreview(); });
+planSvg.addEventListener('pointerup', function () { drag = null; });
+function pt(e) { var m = planSvg.getScreenCTM().inverse(), p = planSvg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; var q = p.matrixTransform(m); return { x: q.x, y: q.y }; }
+planSvg.addEventListener('wheel', function (e) { e.preventDefault(); var v = view || { x: -9, y: -9, w: S.w + 18, h: S.h + 18 }, f = e.deltaY > 0 ? 1.15 : .87, p = pt(e); view = { x: p.x - (p.x - v.x) * f, y: p.y - (p.y - v.y) * f, w: v.w * f, h: v.h * f }; drawPlan(); }, { passive: false });
+planSvg.addEventListener('dblclick', function () { view = null; drawPlan(); });
+
+/* ---------------- rack side view (bin, shelf, bay sizes) ---------------- */
+function drawSide() {
+  var s = S, svg = $('side'), bw = s.bin.w, bd = s.bin.d, bh = s.bin.h, n = 4, pitch = s.pitch, base = s.base, bayW = 2 * bw, totalH = base + n * pitch;
+  svg.innerHTML = ''; svg.setAttribute('viewBox', '-40 -30 ' + (bayW + bd + 260) + ' ' + (totalH + 90));
+  var g = mk('g', {}, svg), fy = function (cm) { return totalH - cm; };
+  mk('text', { x: 0, y: -12, 'font-size': 14, 'font-weight': 600, fill: 'var(--fg)' }, g, 'Front view: one bay = ' + bayW + ' cm wide, ' + totalH + ' cm high');
+  for (var i = 0; i < n; i++) {                                         // shelves, bottom (S1) to top (S4)
+    var y0 = base + i * pitch;
+    mk('rect', { x: 0, y: fy(y0), width: bayW, height: 4, fill: 'var(--muted)' }, g);
+    for (var b = 0; b < 2; b++) { mk('rect', { x: b * bw + 3, y: fy(y0 + bh), width: bw - 6, height: bh - 1, fill: '#a9bad4', stroke: '#6b86b3', 'stroke-width': 1.2, rx: 2 }, g); mk('text', { x: b * bw + bw / 2, y: fy(y0 + bh / 2) + 4, 'text-anchor': 'middle', 'font-size': 11, fill: '#202124' }, g, 'S' + (i + 1) + '-BN' + (b + 1)); }
+  }
+  mk('rect', { x: 0, y: fy(totalH), width: 4, height: totalH, fill: 'var(--muted)' }, g); mk('rect', { x: bayW - 4, y: fy(totalH), width: 4, height: totalH, fill: 'var(--muted)' }, g); mk('rect', { x: 0, y: fy(totalH), width: bayW, height: 4, fill: 'var(--muted)' }, g);
+  function hd(x1, x2, y, t) { mk('line', { x1: x1, y1: y, x2: x2, y2: y, stroke: 'var(--blue)', 'stroke-width': 1.2 }, g); mk('line', { x1: x1, y1: y - 5, x2: x1, y2: y + 5, stroke: 'var(--blue)', 'stroke-width': 1.2 }, g); mk('line', { x1: x2, y1: y - 5, x2: x2, y2: y + 5, stroke: 'var(--blue)', 'stroke-width': 1.2 }, g); mk('text', { x: (x1 + x2) / 2, y: y + 16, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--blue)' }, g, t); }
+  function vd(x, y1, y2, t, left) { mk('line', { x1: x, y1: y1, x2: x, y2: y2, stroke: 'var(--blue)', 'stroke-width': 1.2 }, g); mk('line', { x1: x - 5, y1: y1, x2: x + 5, y2: y1, stroke: 'var(--blue)', 'stroke-width': 1.2 }, g); mk('line', { x1: x - 5, y1: y2, x2: x + 5, y2: y2, stroke: 'var(--blue)', 'stroke-width': 1.2 }, g); mk('text', { x: x + (left ? -8 : 8), y: (y1 + y2) / 2 + 4, 'text-anchor': left ? 'end' : 'start', 'font-size': 12, fill: 'var(--blue)' }, g, t); }
+  hd(0, bayW, totalH + 22, 'bay ' + bayW + ' cm (2 bins)'); hd(3, bw - 3, totalH + 48, 'bin ' + bw + ' cm wide');
+  vd(bayW + 14, fy(totalH), fy(0), 'total ' + totalH + ' cm', false); vd(-10, fy(base + pitch), fy(base), 'shelf step ' + pitch + ' cm', true); vd(bayW + 62, fy(base + bh), fy(base), 'bin ' + bh + ' cm high', false);
+  vd(-10, fy(base), fy(0), 'base ' + base + ' cm', true);
+  // side view (depth)
+  var ox = bayW + 200; var g2 = mk('g', { transform: 'translate(' + ox + ',0)' }, svg);
+  mk('text', { x: 0, y: -12, 'font-size': 14, 'font-weight': 600, fill: 'var(--fg)' }, g2, 'Side view: depth ' + bd + ' cm');
+  for (var k = 0; k < n; k++) { var yy = base + k * pitch; mk('rect', { x: 0, y: fy(yy), width: bd, height: 4, fill: 'var(--muted)' }, g2); mk('rect', { x: 3, y: fy(yy + bh), width: bd - 6, height: bh - 1, fill: '#a9bad4', stroke: '#6b86b3', 'stroke-width': 1.2, rx: 2 }, g2); }
+  mk('rect', { x: 0, y: fy(totalH), width: 4, height: totalH, fill: 'var(--muted)' }, g2); mk('rect', { x: bd - 4, y: fy(totalH), width: 4, height: totalH, fill: 'var(--muted)' }, g2);
+  mk('line', { x1: 0, y1: totalH + 22, x2: bd, y2: totalH + 22, stroke: 'var(--blue)', 'stroke-width': 1.2 }, g2); mk('text', { x: bd / 2, y: totalH + 38, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--blue)' }, g2, 'depth ' + bd + ' cm (bay depth on the plan: ' + r2(bd / 100) + ' m)');
+  mk('text', { x: 0, y: totalH + 66, 'font-size': 12, fill: 'var(--muted)' }, g2, 'one bay holds 4 shelves x 2 bins = 8 bins');
+}
+
+/* ---------------- lists, inspector, totals ---------------- */
+function ctl(label, id, val, type, step) { return '<label>' + label + '</label><input data-f="' + id + '" type="' + (type || 'number') + '" step="' + (step || 0.5) + '" value="' + val + '">'; }
+function renderLists() {
+  $('rackList').innerHTML = S.racks.map(function (r, i) { return '<div class="item' + (i === sel ? ' on' : '') + '" data-rack="' + i + '"><i style="background:' + colorOf(r.type) + '"></i><span><b>' + r.id + '</b> <small>' + r.cols + ' × ' + r.rows + ' bays at ' + r.x + ', ' + r.y + '</small></span><button class="b d" data-del-rack="' + i + '" type="button">x</button></div>'; }).join('') || '<div class="hint">No racks yet.</div>';
+  $('aisleList').innerHTML = S.aisles.map(function (a, i) { return '<div class="item"><span><b>Aisle ' + (i + 1) + '</b> <small>(' + a.x1 + ',' + a.y1 + ') to (' + a.x2 + ',' + a.y2 + ')</small></span><button class="b d" data-del-aisle="' + i + '" type="button">x</button></div>' + '<div class="row" style="margin:0 0 4px"><div><input data-a="' + i + '" data-k="x1" type="number" step="0.5" value="' + a.x1 + '" title="x1"></div><div><input data-a="' + i + '" data-k="y1" type="number" step="0.5" value="' + a.y1 + '" title="y1"></div></div><div class="row" style="margin:0 0 8px"><div><input data-a="' + i + '" data-k="x2" type="number" step="0.5" value="' + a.x2 + '" title="x2"></div><div><input data-a="' + i + '" data-k="y2" type="number" step="0.5" value="' + a.y2 + '" title="y2"></div></div>'; }).join('') || '<div class="hint">No aisles yet.</div>';
+  $('gateList').innerHTML = S.gates.map(function (g, i) { return '<div class="item"><i style="background:' + (g.type === 'inbound' ? '#188038' : '#5f6368') + '"></i><span><b>' + (g.type === 'inbound' ? 'IN' : 'OUT') + '</b> <small>' + g.side + ' wall at ' + g.pos + ' m</small></span><button class="b d" data-del-gate="' + i + '" type="button">x</button></div>'; }).join('') || '<div class="hint">No gates yet.</div>';
+}
+function renderInspector() {
+  var box = $('inspector'), r = S.racks[sel]; if (!r) { box.innerHTML = '<div class="hint">Nothing selected. Click a rack in the plan.</div>'; return; }
+  var b = bayOf(S, r);
+  box.innerHTML = '<label>Id</label><input data-f="id" type="text" value="' + r.id + '"><label>Design</label><select data-f="type">' + TYPES.map(function (t) { return '<option value="' + t.type + '"' + (t.type === r.type ? ' selected' : '') + '>' + t.name + '</option>'; }).join('') + '</select>' +
+    '<div class="row">' + '<div>' + ctl('x (m)', 'x', r.x) + '</div><div>' + ctl('y (m)', 'y', r.y) + '</div></div><div class="row"><div>' + ctl('Bays across', 'cols', r.cols, 'number', 1) + '</div><div>' + ctl('Bays deep', 'rows', r.rows, 'number', 1) + '</div></div>' +
+    (S.derive ? '<div class="hint">Bay size comes from the bin size: ' + b.w + ' × ' + b.h + ' m.</div>' : '<div class="row"><div>' + ctl('Bay width (m)', 'bw', r.bw, 'number', 0.05) + '</div><div>' + ctl('Bay depth (m)', 'bh', r.bh, 'number', 0.05) + '</div></div>') +
+    '<div class="hint">Rack size ' + r2(r.cols * b.w) + ' × ' + r2(r.rows * b.h) + ' m · ' + r.cols * r.rows + ' bays · ' + r.cols * r.rows * 8 + ' bins</div><div style="display:flex;gap:8px;margin-top:8px"><button class="b" id="dup" type="button">Duplicate</button><button class="b d" id="del" type="button">Delete</button></div>';
+}
+function renderRight(w, warn) {
+  var bins = w.totals.bins, area = w.areaM2, rackArea = w.racks.reduce(function (a, r) { return a + r.size.w * r.size.h; }, 0);
+  $('stats').innerHTML = [['Warehouse', S.w + ' × ' + S.h + ' m'], ['Floor area', area + ' m²'], ['Racks', w.totals.racks], ['Bays', w.totals.bays], ['Shelves', w.totals.bays * 4], ['Bins', bins], ['Rack area', r2(rackArea) + ' m² (' + (Math.round(rackArea / area * 1000) / 10) + ' %)'], ['Aisles', w.lanes.length + ' (' + r2(w.lanes.reduce(function (a, l) { return a + l.lengthM; }, 0)) + ' m)'], ['Gates', w.docks.filter(function (d) { return d.type === 'inbound'; }).length + ' IN / ' + w.docks.filter(function (d) { return d.type === 'outbound'; }).length + ' OUT']].map(function (x) { return '<div class="stat"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('');
+  $('checks').innerHTML = warn.length ? warn.map(function (x) { return '<div class="warn ' + x[0] + '">' + x[1] + '</div>'; }).join('') : '<div class="warn ok">Everything fits: no overlap, nothing outside the walls.</div>';
+}
+
+/* ---------------- map preview (the real library) ---------------- */
+var map = null, previewTimer = 0;
+function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(drawPreview, 160); }
+function drawPreview() {
+  if (!$('v-map').classList.contains('on')) return;
+  var w = build(S), prev = map && map.view;
+  if (map) map.destroy();
+  var el = $('preview'); el.innerHTML = '';
+  map = new WarehouseMap(el, { data: { warehouses: [w], rackTypes: TYPES, items: [] }, live: false, rememberTheme: false, show: { legend: false, pills: false, warehouseSelect: false, liveBadge: false } });
+  if (prev) { map.view = prev; map._apply(); }
+  map.update({ warehouse: w.code, vehicles: [], workers: [], carts: [], gates: [], picks: [], alerts: [], traffic: { leftHand: 1 }, stats: {} });
+}
+function refreshAll() { save(); renderLists(); renderInspector(); drawPlan(); drawSide(); schedulePreview(); jsonOut(); }
+function jsonOut() { if ($('v-json').classList.contains('on')) $('jsonBox').value = JSON.stringify(build(S), null, 2); }
+function save() { try { localStorage.setItem('wm-designer', JSON.stringify(S)); } catch (e) { /* private mode */ } }
+
+/* ---------------- inputs ---------------- */
+function bindTop() {
+  var m = { code: ['code', 's'], name: ['name', 's'], floor: ['floor', 's'], w: ['w', 'n'], h: ['h', 'n'], shape: ['shape', 's'], cw: ['cw', 'n'], ch: ['ch', 'n'], cc: ['cc', 's'], sp: ['pitch', 'n'], bc: ['base', 'n'] };
+  Object.keys(m).forEach(function (id) { $(id).oninput = $(id).onchange = function () { var v = $(id).value; S[m[id][0]] = m[id][1] === 'n' ? Math.max(0, +v || 0) : v; showShapeBoxes(); refreshAll(); }; });
+  $('preset').onchange = function () { if (!$('preset').value) return; setCustom(preset($('preset').value, S.w || 60, S.h || 40)); $('preset').value = ''; fillTop(); refreshAll(); };
+  $('pts').oninput = function () { var p = parsePts($('pts').value); if (!p) { $('ptsMsg').textContent = 'Need at least 3 points (6 numbers).'; return; } $('ptsMsg').textContent = p.length + ' points, area ' + r2(polyArea(p)) + ' m2'; setCustom(p); $('w').value = S.w; $('h').value = S.h; refreshAll(); };
+  [['bw', 'w'], ['bd', 'd'], ['bh', 'h']].forEach(function (p) { $(p[0]).oninput = function () { S.bin[p[1]] = Math.max(1, +$(p[0]).value || 1); refreshAll(); }; });
+  $('derive').onchange = function () { S.derive = $('derive').checked; refreshAll(); };
+}
+function showShapeBoxes() { $('cutBox').style.display = S.shape === 'L-shape' ? '' : 'none'; $('customBox').style.display = S.shape === 'custom' ? '' : 'none'; if (S.shape === 'custom') { if (!S.outline) { S.outline = outline(Object.assign({}, S, { shape: 'rectangle' })); } if (document.activeElement !== $('pts')) $('pts').value = S.outline.map(function (p) { return p[0] + ',' + p[1]; }).join('  '); } }
+function fillTop() { ['code', 'name', 'floor', 'w', 'h', 'shape', 'cw', 'ch', 'cc'].forEach(function (id) { $(id).value = S[id]; }); $('sp').value = S.pitch; $('bc').value = S.base; $('bw').value = S.bin.w; $('bd').value = S.bin.d; $('bh').value = S.bin.h; $('derive').checked = !!S.derive; showShapeBoxes(); }
+function nextId() { var n = 1; while (S.racks.some(function (r) { return r.id === 'R' + String(n).padStart(2, '0'); })) n++; return 'R' + String(n).padStart(2, '0'); }
+$('addRack').onclick = function () { S.racks.push({ id: nextId(), type: 'pallet', x: 5, y: 5, cols: 4, rows: 2, bw: 1.2, bh: 1 }); sel = S.racks.length - 1; refreshAll(); };
+$('addGrid').onclick = function () { var n = +prompt('How many racks in the block (they are placed in a row, 4 m apart)?', '4') || 0, last = S.racks[S.racks.length - 1] || { x: 5, y: 5, cols: 4, rows: 2, type: 'pallet', bw: 1.2, bh: 1 }, b = bayOf(S, last), y = last.y + last.rows * b.h + 4; for (var i = 0; i < n; i++) S.racks.push({ id: nextId(), type: last.type, x: last.x, y: r2(y + i * (last.rows * b.h + 4)), cols: last.cols, rows: last.rows, bw: last.bw, bh: last.bh }); refreshAll(); };
+$('addH').onclick = function () { var y = +prompt('y position of the aisle (m from the top):', String(Math.round(S.h / 2))); if (isFinite(y) && y > 0) { S.aisles.push({ x1: 4, y1: y, x2: S.w - 4, y2: y }); refreshAll(); } };
+$('addV').onclick = function () { var x = +prompt('x position of the aisle (m from the left):', String(Math.round(S.w / 2))); if (isFinite(x) && x > 0) { S.aisles.push({ x1: x, y1: 4, x2: x, y2: S.h - 4 }); refreshAll(); } };
+$('addGate').onclick = function () { S.gates.push({ type: $('gt').value, side: $('gs').value, pos: +$('gp').value || 0 }); refreshAll(); };
+document.addEventListener('click', function (e) {
+  var t = e.target, d;
+  if ((d = t.closest('[data-del-rack]'))) { S.racks.splice(+d.getAttribute('data-del-rack'), 1); sel = null; refreshAll(); return; }
+  if ((d = t.closest('[data-del-aisle]'))) { S.aisles.splice(+d.getAttribute('data-del-aisle'), 1); refreshAll(); return; }
+  if ((d = t.closest('[data-del-gate]'))) { S.gates.splice(+d.getAttribute('data-del-gate'), 1); refreshAll(); return; }
+  if ((d = t.closest('[data-rack]'))) { sel = +d.getAttribute('data-rack'); refreshAll(); return; }
+  if (t.id === 'del' && sel != null) { S.racks.splice(sel, 1); sel = null; refreshAll(); }
+  if (t.id === 'dup' && sel != null) { var r = JSON.parse(JSON.stringify(S.racks[sel])); r.id = nextId(); r.y = r2(r.y + r.rows * bayOf(S, r).h + 3); S.racks.push(r); sel = S.racks.length - 1; refreshAll(); }
+});
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.hasAttribute('data-a')) { var a = S.aisles[+t.getAttribute('data-a')]; a[t.getAttribute('data-k')] = +t.value || 0; save(); drawPlan(); schedulePreview(); jsonOut(); return; }
+  if (t.hasAttribute('data-f') && sel != null) { var r = S.racks[sel], f = t.getAttribute('data-f'); r[f] = f === 'id' ? safeId(t.value) : f === 'type' ? (TYPES.some(function (x) { return x.type === t.value; }) ? t.value : r.type) : (f === 'cols' || f === 'rows') ? Math.max(1, Math.round(+t.value || 1)) : (+t.value || 0); save(); drawPlan(); renderLists(); schedulePreview(); jsonOut(); }
+});
+document.addEventListener('change', function (e) { if (e.target.hasAttribute('data-f')) refreshAll(); });
+document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); ['plan', 'map', 'side', 'json'].forEach(function (v) { $('v-' + v).classList.toggle('on', v === b.getAttribute('data-v')); }); if (b.getAttribute('data-v') === 'map') drawPreview(); if (b.getAttribute('data-v') === 'json') jsonOut(); if (b.getAttribute('data-v') === 'plan') drawPlan(); }; });
+$('btnReset').onclick = function () { if (confirm('Start a new empty design?')) { S = sample(); S.racks = []; S.aisles = []; S.gates = []; sel = null; view = null; fillTop(); refreshAll(); } };
+$('btnSample').onclick = function () { S = sample(); sel = null; view = null; fillTop(); refreshAll(); };
+function dl(name, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }
+$('dl').onclick = function () { dl(S.code + '.json', JSON.stringify(build(S), null, 2)); };
+$('dlData').onclick = function () { dl(S.code + '-data.json', JSON.stringify({ warehouses: [build(S)], rackTypes: TYPES, items: [] }, null, 2)); };
+$('cp').onclick = function () { navigator.clipboard && navigator.clipboard.writeText($('jsonBox').value); };
+$('imp').onclick = function () { try { fromWarehouse(JSON.parse($('jsonBox').value)); } catch (e) { alert('Not valid JSON: ' + e.message); } };
+function fromWarehouse(w) {                                    // load an existing layout (this designer's output or an entry of warehouses.json)
+  if (w.warehouses) w = w.warehouses[0];
+  S = sample(); S.code = safeId(w.code, 12) || 'D1'; S.name = String(w.name || '').slice(0, 60); S.floor = String(w.floor || '').slice(0, 30); S.w = w.size.w; S.h = w.size.h; S.shape = w.shape === 'L-shape' ? 'L-shape' : 'rectangle'; S.derive = false;
+  if (w.outline && w.outline.length > 4 && w.shape !== 'L-shape') setCustom(w.outline.map(function (p) { return [p[0], p[1]]; }));
+  S.racks = (w.racks || []).map(function (r) { return { id: safeId(r.id), type: r.type, x: r.position.x, y: r.position.y, cols: r.grid.cols, rows: r.grid.rows, bw: r.bay.w, bh: r.bay.h }; });
+  S.aisles = (w.lanes || []).filter(function (l) { return l.kind === 'aisle' && l.points.length >= 2; }).map(function (l) { var a = l.points[0], b = l.points[l.points.length - 1]; return { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }; });
+  S.gates = (w.docks || []).map(function (d) { return { type: d.type, side: d.side, pos: (d.side === 'left' || d.side === 'right') ? d.center.y : d.center.x }; });
+  sel = null; view = null; fillTop(); refreshAll();
+}
+$('btnSample').addEventListener('contextmenu', function (e) { e.preventDefault(); fetch('../data/warehouses.json').then(function (r) { return r.json(); }).then(function (a) { fromWarehouse(a[1]); }); });
+
+fillTop(); bindTop(); refreshAll();
+window.designer = { state: function () { return S; }, build: function () { return build(S); }, checks: function () { return checks(build(S)); }, load: fromWarehouse, setOutline: function (p) { if (typeof p === 'string') p = parsePts(p); if (!p || p.length < 3) throw new Error('need at least 3 points'); setCustom(p); fillTop(); refreshAll(); }, setSize: function (w, h) { S.w = +w; S.h = +h; fillTop(); refreshAll(); } };
+/* the shape can be passed in the address:  /designer/?outline=0,0;60,0;60,30;40,30;40,40;0,40   (also  w, h, code, name) */
+(function () { try { var q = new URLSearchParams(location.search); if (q.get('code')) S.code = safeId(q.get('code'), 12) || S.code; if (q.get('name')) S.name = q.get('name').slice(0, 60); if (q.get('w') && q.get('h')) { S.w = +q.get('w'); S.h = +q.get('h'); } var o = q.get('outline') && parsePts(q.get('outline')); if (o) setCustom(o); fillTop(); refreshAll(); } catch (e) { /* ignore a bad address */ } })();
+})();
+</script>
+</body>
+</html>

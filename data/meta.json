@@ -1,0 +1,63 @@
+{
+ "title": "Warehouse map data",
+ "unit": "metre",
+ "generated": "2026-12-18",
+ "locationCodeFormat": "{warehouse}-{rack}-BY{bay}-S{shelf}-BN{bin}",
+ "hierarchy": "warehouse > rack > bay > shelf > bin > item",
+ "config": {
+  "shelvesPerBay": 4,
+  "binsPerShelf": 2,
+  "shelfOrder": "S1 = bottom (heavy), S4 = top",
+  "binCapacity": {
+   "pallet": 100,
+   "bulk": 200,
+   "shelf": 50,
+   "cold": 80
+  },
+  "stockLevels": {
+   "empty": "qty = 0",
+   "critical": "qty 1-2 items",
+   "low": "below 35% of capacity",
+   "half": "35% to 75% of capacity",
+   "full": "75% or more of capacity"
+  },
+  "movementFields": {
+   "sold": "units sold/picked (last 30 days)",
+   "returned": "units returned by customers",
+   "adjusted": "signed stock-count correction (+/-)"
+  },
+  "gateRule": "every warehouse has 3 or 5 inbound gates and 3 or 5 outbound gates, placed on different walls",
+  "gateFields": {
+   "trucks": "trucks handled today",
+   "pallets": "pallets received (inbound) / loaded (outbound) today",
+   "queue": "trucks waiting",
+   "status": "open | busy | closed"
+  },
+  "layoutRules": "racks keep 2.2 m clear of aisles, gates, stations and walls; aisles end at a gate or another aisle",
+  "laneOffsetM": 0.6
+ },
+ "totals": {
+  "warehouses": 3,
+  "racks": 41,
+  "bins": 9200,
+  "filledBins": 7901,
+  "items": 40,
+  "gates": 24
+ },
+ "coordinateSystem": {
+  "origin": "top-left corner of each warehouse",
+  "xAxis": "right (metres)",
+  "yAxis": "down (metres)",
+  "rackPosition": "top-left corner of the rack",
+  "note": "bay (col,row) counts from the rack's top-left; col increases to the right, row downward"
+ },
+ "mapScale": {
+  "svgUnitsPerMetre": 1,
+  "aisleDrawWidthM": 3.2,
+  "scaleBar": "10 m = 32.8 ft"
+ },
+ "checks": [
+  "all racks inside warehouse outline",
+  "no rack overlaps"
+ ]
+}

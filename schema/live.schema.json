@@ -1,0 +1,189 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "Live snapshot (GET /api/live, SSE /api/stream) and telemetry input (POST /api/live)",
+ "type": "object",
+ "required": [
+  "warehouse"
+ ],
+ "properties": {
+  "ts": {
+   "type": "integer",
+   "description": "epoch ms"
+  },
+  "warehouse": {
+   "type": "string",
+   "pattern": "^W[0-9]+$"
+  },
+  "vehicles": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "x",
+     "y"
+    ],
+    "properties": {
+     "id": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     },
+     "type": {
+      "enum": [
+       "forklift",
+       "agv"
+      ]
+     },
+     "label": {},
+     "alert": {
+      "type": "boolean"
+     },
+     "alertMsg": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "description": "idle, parked, to-pick, picking, delivering, dropping, holding, waiting"
+     },
+     "battery": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "robots (type agv)"
+     },
+     "state": {
+      "type": "string",
+      "description": "robots: In fleet, Charging, Maintenance"
+     },
+     "mode": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "workers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "x",
+     "y"
+    ],
+    "properties": {
+     "id": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  "alerts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "vehicleId",
+     "msg"
+    ]
+   }
+  },
+  "picks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "sku",
+     "qty",
+     "code",
+     "bay",
+     "status"
+    ],
+    "properties": {
+     "status": {
+      "enum": [
+       "pending",
+       "assigned",
+       "picking",
+       "done"
+      ]
+     },
+     "qty": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "vehicleId": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "remove": {
+   "type": "array",
+   "items": {
+    "type": [
+     "string",
+     "number"
+    ]
+   },
+   "description": "POST only: ids to delete"
+  },
+  "stats": {
+   "type": "object"
+  },
+  "gates": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "status"
+    ],
+    "properties": {
+     "status": {
+      "enum": [
+       "open",
+       "busy",
+       "closed"
+      ]
+     },
+     "trucks": {
+      "type": "integer"
+     },
+     "pallets": {
+      "type": "integer"
+     },
+     "queue": {
+      "type": "integer"
+     }
+    }
+   }
+  }
+ },
+ "notes": "x and y are metres in the warehouse coordinate system (data/meta.json#coordinateSystem)."
+}

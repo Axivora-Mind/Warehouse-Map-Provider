@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Warehouse map - plain HTML and JavaScript</title>
+  <style>
+    html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+    #bar { display: flex; gap: 8px; padding: 8px; border-bottom: 1px solid #ddd; flex-wrap: wrap; align-items: center; }
+    #map { height: calc(100% - 50px); }
+    button, select { font: inherit; padding: 4px 10px; }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <b>Warehouse</b>
+    <button id="dark">Dark / light</button>
+    <label>Route line for <select id="route"><option value="true">everyone</option><option value="forklift">forklifts only</option><option value="employee">employees only</option><option value="robot">robots only</option><option value="false">nobody</option></select></label>
+    <label>Drive mode for <select id="drive"><option value="true">everyone</option><option value="forklift">forklifts only</option><option value="employee">employees only</option><option value="robot">robots only</option><option value="false">nobody</option></select></label>
+    <span id="msg"></span>
+  </div>
+  <div id="map"></div>
+
+  <!-- the two files of the package; the server address is the only thing to change -->
+  <script src="http://127.0.0.1:5173/src/icons.js"></script>
+  <script src="http://127.0.0.1:5173/src/warehouse-map.js"></script>
+  <script>
+    const val = v => v === 'true' ? true : v === 'false' ? false : v;
+    WarehouseMap.mount(document.getElementById('map'), {
+      baseUrl: 'http://127.0.0.1:5173',
+      warehouse: 'W1',
+      theme: 'auto'
+    }).then(map => {
+      document.getElementById('dark').onclick = () => map.setTheme(map.getTheme() === 'dark' ? 'light' : 'dark');
+      document.getElementById('route').onchange = e => map.setNavigation({ routeLine: val(e.target.value) });
+      document.getElementById('drive').onchange = e => map.setNavigation({ drive: val(e.target.value) });
+      map.on('bayclick', b => document.getElementById('msg').textContent = 'bay ' + b.code);
+      map.on('select', r => document.getElementById('msg').textContent = r ? r.name + ' - next: ' + (r.next ? r.next.item : 'nothing') : '');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warehouse Console</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:'Google Sans','Google Sans Flex','Product Sans',Roboto,'Segoe UI',Arial,sans-serif;display:flex;background:#f2f2f2;color:#1f2a3c}
+#map{flex:1;min-width:0;background:#fff}
+#side{width:380px;border-left:1px solid #dde0e4;background:#fff;overflow:auto;padding:14px;font-size:13px}
+h3{margin:14px 0 6px;font-size:14px}h3:first-child{margin-top:0}
+.box{border:1px solid #dadce0;border-radius:4px;padding:10px;margin-bottom:10px}
+input,select,button{font:inherit;padding:6px 8px;border:1px solid #dadce0;border-radius:4px}
+button.p{background:#2b3a52;color:#fff;border:0;cursor:pointer;border-radius:4px}button.p:hover{background:#333}
+.row{display:flex;gap:6px;margin-top:6px}.row>*{flex:1;min-width:0}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #eee;padding:4px 5px;text-align:left}th{color:#667;font-weight:600}
+.st{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;color:#fff}
+.pending,.closed{background:#9a9a9a}.assigned{background:#6b6b6b}.picking,.busy{background:#111}.done,.open{background:#111}.closed{background:#d93025}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid #111;margin-right:4px;vertical-align:middle}
+.code{font-family:Consolas,monospace;color:#2b3a52;font-weight:600}.muted{color:#889}.pos{color:#2e7d32}.neg{color:#d6456b}
+.res{cursor:pointer;padding:4px 0;border-bottom:1px solid #f0f0f0}.res:hover{background:#f2f2f2}
+tr.bin{cursor:pointer}tr.bin:hover{background:#f2f2f2}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}label input[type=range]{flex:1;padding:0}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.chk label{justify-content:flex-start;margin:0}
+a{color:#2b3a52}
+@media(max-width:900px){body{flex-direction:column;height:auto}#map{height:70vh;flex:none}#side{width:auto;border-left:0}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<aside id="side">
+ <div class="muted">Admin console. The embeddable map alone is at <a href="/">/</a>.</div>
+ <h3>Show / hide</h3>
+ <div class="box"><label>Live markers <select id="emode"><option value="both">Forklifts, robots, employees and carts</option><option value="auto">Forklifts first, employees only if no vehicles</option></select></label></div>
+ <div class="box"><label>Theme <select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto (system)</option></select></label></div>
+ <div class="box"><label>Route line for <select id="navroute"><option value="true">everyone</option><option value="forklift">forklifts only</option><option value="employee">employees only</option><option value="robot">robots only</option><option value="forklift,robot">forklifts + robots</option><option value="employee,forklift">employees + forklifts</option><option value="employee,robot">employees + robots</option><option value="false">nobody</option></select></label>
+  <label style="margin-top:6px">Drive mode for <select id="navdrive"><option value="true">everyone</option><option value="forklift">forklifts only</option><option value="employee">employees only</option><option value="robot">robots only</option><option value="forklift,robot">forklifts + robots</option><option value="employee,forklift">employees + forklifts</option><option value="employee,robot">employees + robots</option><option value="false">nobody</option></select></label>
+  <label style="margin-top:6px">Voice <select id="vgender"><option value="female">woman</option><option value="male">man</option></select> <select id="vonoff"><option value="true">on</option><option value="false">off</option></select></label>
+  <div class="muted" style="margin-top:4px">Click a marker on the map: route line, next pick, Drive button.</div></div>
+ <div class="box"><div class="chk" id="shows"></div></div>
+
+ <h3>Traffic side (country)</h3>
+ <div class="box">
+  <div class="row"><select id="tcountry"></select><select id="tside"><option value="">side: from the country</option><option value="1">keep left (leftHand 1)</option><option value="0">keep right (leftHand 0)</option></select><button class="p" id="tapply">Apply</button></div>
+  <div id="tmsg" class="muted" style="margin-top:6px"></div>
+ </div>
+
+ <h3>Fleet - counts, codes and names</h3>
+ <div class="box">
+  <div class="row"><label style="flex:1">Employees <input id="fe" type="number" min="0" max="500"></label><label style="flex:1">Carts <input id="fc" type="number" min="0"></label></div>
+  <div class="row"><label style="flex:1">Forklifts <input id="ff" type="number" min="0"></label><label style="flex:1">Robots <input id="fr" type="number" min="0"></label></div>
+  <div class="row"><button class="p" id="fapply">Apply counts</button></div>
+  <div id="fcap" class="muted" style="margin-top:6px"></div>
+  <div class="row"><input id="rcode" placeholder="code, e.g. EMP-003"><input id="rname" placeholder="new name"><button class="p" id="rgo">Rename</button></div>
+  <div id="fmsg" class="muted" style="margin-top:4px"></div>
+  <div style="max-height:170px;overflow:auto;margin-top:6px"><table id="ents"></table></div>
+ </div>
+
+ <h3>Rest room (where, how big)</h3>
+ <div class="box"><table id="rest"><tr><td class="muted">...</td></tr></table></div>
+
+ <h3>Live picks</h3>
+ <div class="box"><div id="traffic" class="muted" style="margin-bottom:6px"></div><table id="picks"><tr><td class="muted">connecting...</td></tr></table></div>
+
+ <h3>Gates (IN / OUT)</h3>
+ <div class="box"><table id="gates"><tr><td class="muted">...</td></tr></table>
+  <div class="row"><select id="gsel"></select><input id="gt" type="number" value="1" title="trucks"><input id="gp" type="number" value="10" title="pallets"><input id="grs" list="reasons" placeholder="reason if closed" style="min-width:0"><datalist id="reasons"><option value="Dock leveller under repair"><option value="Fire-safety inspection"><option value="No trucks scheduled"><option value="Blocked by a broken-down truck"><option value="Staff break"><option value="Cleaning"></datalist><select id="gst" title="status"><option value="">status: keep</option><option value="open">open</option><option value="closed">closed</option></select><button class="p" id="gsend">Send</button></div>
+  <div id="gmsg" class="muted" style="margin-top:6px">Send trucks / pallets to record gate data.</div></div>
+
+ <h3>Bay / bin details</h3>
+ <div class="box" id="bay"><span class="muted">Click a bay on the map (hover for the tooltip).</span></div>
+
+ <h3>Stock movement</h3>
+ <div class="box">
+  <input id="mcode" placeholder="Bin code: W1-R01-BY001-S1-BN1" style="width:100%">
+  <div class="row"><select id="mtype"><option value="return">Return (+)</option><option value="adjust">Adjust (+/-)</option><option value="sale">Sale (-)</option><option value="receive">Receive (+)</option></select>
+  <input id="mqty" type="number" value="1"><button class="p" id="mgo">Send</button></div>
+  <div id="mmsg" class="muted" style="margin-top:6px"></div>
+ </div>
+
+ <h3>Create pick</h3>
+ <div class="box">
+  <select id="sku" style="width:100%"></select>
+  <div class="row"><input id="qty" type="number" min="1" value="5"><button class="p" id="go">Send pick</button></div>
+  <div id="msg" class="muted" style="margin-top:6px"></div>
+ </div>
+
+ <h3>Search item</h3>
+ <div class="box"><input id="q" placeholder="ITM-004 or tea" style="width:100%"><div id="res" style="margin-top:6px;max-height:180px;overflow:auto"></div></div>
+
+ <h3>Stroke (px)</h3>
+ <div class="box">
+  <label>Aisle <input type="range" id="s-lane" min=".5" max="4" step=".25" value="1"><b id="v-lane">1</b></label>
+  <label>Outline <input type="range" id="s-outline" min=".5" max="4" step=".25" value="1"><b id="v-outline">1</b></label>
+  <label>Bay edge <input type="range" id="s-bay" min=".25" max="3" step=".25" value="1"><b id="v-bay">1</b></label>
+  <label>Pallet grid <input type="range" id="s-grid" min="0" max="2" step=".1" value=".5"><b id="v-grid">.5</b></label>
+ </div>
+</aside>
+<script src="../src/icons.js"></script>
+<script src="../src/warehouse-map.js"></script>
+<script>
+const $=id=>document.getElementById(id), L=WarehouseMap.LEVELS, lvl=WarehouseMap.level;
+let map, wh, items=[];
+const j=(u,o)=>fetch(u,o).then(r=>r.json());
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+
+WarehouseMap.mount($('map'),{}).then(m=>{
+  map=m; wh=map.wh.code;
+  items=map.o.data.items;
+  $('sku').innerHTML=items.map(i=>`<option value="${i.sku}">${i.sku} - ${i.name}</option>`).join('');
+  map.on('warehouse',c=>{wh=c;$('res').innerHTML='';map.highlight([]);loadFleet();loadTraffic();loadRest();});
+  map.on('bayclick',b=>showBay(b.code));
+  map.on('live',s=>{renderPicks(s.picks);renderGates(s.gates);$('traffic').textContent=`Parked: ${s.stats.parked} · Traffic: ${s.stats.trafficWaiting} waiting, ${s.stats.trafficForced} deadlock release(s)`;});
+  loadFleet();setInterval(loadFleet,8000);loadTraffic();loadRest();
+  // show/hide checkboxes (all variables)
+  $('shows').innerHTML=Object.keys(WarehouseMap.DEFAULT_SHOW).map(k=>`<label><input type="checkbox" data-k="${k}" ${WarehouseMap.DEFAULT_SHOW[k]?'checked':''}> ${k}</label>`).join('');
+  $('emode').onchange=e=>map.setEntityMode(e.target.value);
+  const nv=v=>v==='true'?true:v==='false'?false:v.indexOf(',')>0?v.split(','):v;$('navroute').onchange=e=>map.setNavigation({routeLine:nv(e.target.value)});$('navdrive').onchange=e=>map.setNavigation({drive:nv(e.target.value)});
+  $('vgender').value=map.voiceGender;$('vonoff').value=String(map.voiceOn);$('vgender').onchange=e=>map.setNavigation({voiceGender:e.target.value});$('vonoff').onchange=e=>map.setNavigation({voice:e.target.value==='true'});$('theme').value=map.themeOpt;$('theme').onchange=e=>map.setTheme(e.target.value);map.on('theme',()=>{$('theme').value=map.themeOpt;});
+  $('shows').onchange=e=>map.setShow({[e.target.dataset.k]:e.target.checked});
+  ['lane','outline','bay','grid'].forEach(k=>$('s-'+k).oninput=e=>{$('v-'+k).textContent=e.target.value;map.setStroke({[k]:+e.target.value});});
+}).catch(e=>document.body.insertAdjacentHTML('afterbegin','<pre style="color:#c62828;padding:12px">'+e.message+' - run: npm start</pre>'));
+
+async function loadRest(){
+  const d=await j('/api/restrooms?warehouse='+wh),R=(d[0]||null);
+  $('rest').innerHTML=R?[['Rest room',R.id],['Where',R.location],['Size',R.sizeM.w+' x '+R.sizeM.h+' m'],['Area',R.areaM2+' m2'],['Position (top-left)','x '+R.position.x+' m, y '+R.position.y+' m'],['Door','x '+R.door.x+' m, y '+R.door.y+' m ('+R.doorSide+' side)'],['Road to the door',R.road],['Seat spots',R.seatSpots],['Capacity',R.capacityEmployees+' employees'],['Packing stations',R.packingStations.map(p=>p.id+' ('+p.w+' x '+p.h+' m at x '+p.x+', y '+p.y+')').join('; ')||'none']].map(([a,b])=>'<tr><td class="muted">'+a+'</td><td>'+b+'</td></tr>').join(''):'<tr><td class="muted">This warehouse has no rest room.</td></tr>';
+}
+async function loadTraffic(){
+  const d=await j('/api/traffic'),me=d.warehouses.find(x=>x.warehouse===wh);
+  if(!$('tcountry').options.length)$('tcountry').innerHTML=Object.entries(d.countries).map(([k,v])=>`<option value="${k}">${v.name} (${k}) - ${v.leftHand?'left':'right'}</option>`).join('');
+  $('tcountry').value=me.country;$('tmsg').textContent=`${wh}: ${me.countryName||me.country}, vehicles and employees keep ${me.leftHand?'LEFT':'RIGHT'} (leftHand = ${me.leftHand}). The go road is dashed, the come road is solid.`;
+}
+$('tapply').onclick=async()=>{const body={warehouse:wh,country:$('tcountry').value};if($('tside').value!=='')body.leftHand=+$('tside').value;
+  const r=await post('/api/traffic',body),d=await r.json();$('tmsg').textContent=r.ok?'OK':'Error: '+d.error;document.activeElement.blur();setTimeout(loadTraffic,300);};
+let fleetBusy=false;
+async function loadFleet(){
+  if(fleetBusy||document.activeElement&&['fe','ff','fr','fc','rcode','rname'].includes(document.activeElement.id))return;
+  const d=await j('/api/fleet?warehouse='+wh);
+  $('fe').value=d.counts.employees;$('ff').value=d.counts.forklifts;$('fr').value=d.counts.robots;$('fc').value=d.counts.carts;
+  $('fcap').textContent='Employees '+d.counts.employees+' = '+d.counts.drivers+' forklift drivers (shown as the forklift) + '+d.counts.walkers+' on foot. Capacity: forklifts '+d.capacity.forklifts+' (parking slots), robots '+d.capacity.robots+', carts '+d.capacity.carts+', employees up to '+d.capacity.employees+(d.warnings?' - WARNING: '+d.warnings.join('; '):'');
+  $('ents').innerHTML='<tr><th>Code</th><th>Name</th><th>Status</th></tr>'+d.entities.slice(0,300).map(e=>`<tr class="bin" onclick="$('rcode').value='${e.code}';$('rname').value='${String(e.name).replace(/'/g,'')}'"><td class="code">${e.code}</td><td>${e.name}${e.role?'<br><span class=muted>'+e.role+' · '+e.shift+'</span>':e.model?'<br><span class=muted>'+e.model+'</span>':''}</td><td>${e.status}</td></tr>`).join('');
+}
+$('fapply').onclick=async()=>{fleetBusy=true;const r=await post('/api/fleet',{warehouse:wh,employees:+$('fe').value,forklifts:+$('ff').value,robots:+$('fr').value,carts:+$('fc').value});const d=await r.json();
+  $('fmsg').textContent=r.ok?'OK - counts updated (those who are busy leave when they finish)':'Error: '+(d.errors||[d.error]).join('; ');fleetBusy=false;document.activeElement.blur();loadFleet();};
+$('rgo').onclick=async()=>{const r=await post('/api/identity',{code:$('rcode').value.trim(),name:$('rname').value});const d=await r.json();$('fmsg').textContent=r.ok?'OK - '+d.code+' is now '+d.name:'Error: '+d.error;document.activeElement.blur();loadFleet();};
+async function showBay(code){
+  const d=await j('/api/bay/'+code), name=Object.fromEntries(items.map(i=>[i.sku,i.name]));
+  const sg=n=>n>0?`<span class=pos>+${n}</span>`:n<0?`<span class=neg>${n}</span>`:'0';
+  $('bay').innerHTML=`<b class="code">${code}</b><table><tr><th>Bin</th><th>Item</th><th>Qty/Cap</th><th>Sold</th><th>Ret</th><th>Adj</th></tr>`+
+    d.rows.map(r=>{const l=lvl(r.qty,r.capacity);return `<tr class="bin" onclick="$('mcode').value='${r.code}'"><td><span class="dot" style="background:${L[l].c};${l==='empty'?'border-style:dashed;border-color:#8c8c8c':''}"></span>S${r.shelf}-BN${r.bin}</td>`+
+      `<td>${r.sku?r.sku+' '+(name[r.sku]||''):'<i class=muted>empty</i>'}</td><td>${r.qty}/${r.capacity}</td><td>${r.sold}</td><td>${r.returned}</td><td>${sg(r.adjusted)}</td></tr>`}).join('')+'</table><div class="muted">Click a bin row to copy its code into Stock movement.</div>';
+}
+function renderPicks(p){
+  $('picks').innerHTML='<tr><th>ID</th><th>Item</th><th>Qty</th><th>Status</th></tr>'+
+   (p.length?p.slice(0,8).map(x=>`<tr style="cursor:pointer" onclick="map.focus('${x.code}')"><td>${x.id}</td><td>${x.sku}<br><span class="muted">${x.bay.split('-').slice(1).join('-')}${x.picker?' - '+x.picker.name+' ('+x.picker.code+')':''}</span></td><td>${x.qty}</td><td><span class="st ${x.status}">${x.status}</span></td></tr>`).join(''):'<tr><td colspan=4 class=muted>No picks</td></tr>');
+}
+let gateIds='';
+function renderGates(g){
+  if(!g)return;
+  const ids=g.map(x=>x.id).join();
+  if(ids!==gateIds){gateIds=ids;$('gsel').innerHTML=g.map(x=>`<option value="${x.id}">${x.label} (${x.id})</option>`).join('');}
+  const sum=t=>g.filter(x=>x.type===t).reduce((a,x)=>({n:a.n+1,t:a.t+x.trucks,p:a.p+x.pallets}),{n:0,t:0,p:0}),i=sum('inbound'),o=sum('outbound');
+  const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'now':m+'m'};
+  $('gates').innerHTML='<tr><th>Gate</th><th>Trucks</th><th>Pallets</th><th>Queue</th><th>Last</th></tr>'+
+   g.map(x=>`<tr><td><b style="color:${x.type==='inbound'?'#5aa57f':'#5b636e'}">${x.label}</b> <span class="st ${x.status}">${x.status}</span>${x.status==='closed'&&x.reason?`<br><span class="muted">${x.reason}</span>`:''}</td><td>${x.trucks}</td><td>${x.pallets}</td><td>${x.queue}</td><td>${ago(x.lastTs)}</td></tr>`).join('')+
+   `<tr><td><b>IN x${i.n}</b></td><td>${i.t}</td><td>${i.p}</td><td colspan=2></td></tr><tr><td><b>OUT x${o.n}</b></td><td>${o.t}</td><td>${o.p}</td><td colspan=2></td></tr>`;
+}
+$('gsend').onclick=async()=>{const r=await post('/api/gates/events',{gate:$('gsel').value,trucks:+$('gt').value,pallets:+$('gp').value,...($('gst').value?{status:$('gst').value}:{}),...($('grs').value?{reason:$('grs').value}:{})});const d=await r.json();
+  $('gmsg').textContent=r.ok?`OK ${d.id}: trucks ${d.trucks}, pallets ${d.pallets}`:'Error: '+d.error;};
+$('go').onclick=async()=>{const r=await post('/api/picks',{sku:$('sku').value,qty:+$('qty').value,warehouse:wh});const d=await r.json();
+  $('msg').textContent=r.ok?`OK ${d.tasks.length} pick task(s) created`+(d.shortfall?` - short by ${d.shortfall}`:''):'Error: '+(d.error||'no stock of this item in this warehouse (chilled items are only in W3)');};
+$('mgo').onclick=async()=>{
+  const body={code:$('mcode').value.trim(),type:$('mtype').value,qty:+$('mqty').value};
+  if(body.type==='receive')body.sku=$('sku').value;
+  const r=await post('/api/movements',body),d=await r.json();
+  $('mmsg').textContent=r.ok?`OK ${d.code}: qty ${d.qty}/${d.capacity} (sold ${d.sold}, returned ${d.returned}, adjusted ${d.adjusted})`:'Error: '+d.error+(body.type==='receive'?'':' (use Receive with a SKU for an empty bin)');
+  if(r.ok)showBay(d.code.split('-').slice(0,3).join('-'));
+};
+let t;
+$('q').oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{
+  const q=$('q').value.trim();
+  if(!q){$('res').innerHTML='';map.highlight([]);return;}
+  const d=await j('/api/search?warehouse='+wh+'&q='+encodeURIComponent(q));
+  const n=map.highlight(d.locations.map(l=>l.code));
+  $('res').innerHTML=`<div class="muted">${d.total} bins in ${n} bays</div>`+d.locations.slice(0,40).map(l=>`<div class="res" onclick="map.focus('${l.code}')"><b>${l.sku}</b> ${l.item} - ${l.qty}/${l.capacity}<br><span class="code">${l.code}</span></div>`).join('');
+},250);};
+</script>
+</body>
+</html>

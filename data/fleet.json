@@ -1,0 +1,24 @@
+{
+ "W1": {
+  "forklifts": 24,
+  "robots": 6,
+  "employees": 50,
+  "alerts": 3,
+  "maxOpenOrders": 14
+ },
+ "W2": {
+  "forklifts": 6,
+  "robots": 0,
+  "employees": 14,
+  "alerts": 1,
+  "maxOpenOrders": 4
+ },
+ "W3": {
+  "forklifts": 9,
+  "robots": 6,
+  "employees": 24,
+  "alerts": 2,
+  "maxOpenOrders": 5
+ },
+ "notes": "Edit these numbers and restart the server, or change them while it runs with POST /api/fleet. Every forklift needs a driver, and the driver is one of the employees (employees must be at least the number of forklifts; the first employees become the drivers and are shown as the forklift). Forklifts and robots start parked, so their number must not exceed the parking slots of their kind. maxOpenOrders limits the orders open at once per warehouse."
+}

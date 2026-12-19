@@ -1,0 +1,15 @@
+# docker compose up -d     (put API_KEY in a .env file next to this one: API_KEY=change-me)
+services:
+  warehouse-map:
+    build: .
+    ports: ["5173:5173"]
+    environment:
+      HOST: 0.0.0.0
+      API_KEY: ${API_KEY:?set API_KEY in the .env file}     # the server refuses to start on the network without a key
+      MODE: ${MODE:-demo}              # external = only your own data
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}   # your site, e.g. https://app.example.com
+      STATE_FILE: /data/state.json
+    volumes: ["warehouse-data:/data"]
+    restart: unless-stopped
+volumes:
+  warehouse-data:

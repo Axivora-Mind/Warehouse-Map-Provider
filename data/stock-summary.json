@@ -1,0 +1,418 @@
+[
+ {
+  "sku": "ITM-001",
+  "item": "Milk",
+  "totalQty": 5293,
+  "bins": 107,
+  "byWarehouse": {
+   "W3": 5293
+  }
+ },
+ {
+  "sku": "ITM-002",
+  "item": "Yogurt",
+  "totalQty": 4643,
+  "bins": 95,
+  "byWarehouse": {
+   "W3": 4643
+  }
+ },
+ {
+  "sku": "ITM-003",
+  "item": "Cheese",
+  "totalQty": 6426,
+  "bins": 123,
+  "byWarehouse": {
+   "W3": 6426
+  }
+ },
+ {
+  "sku": "ITM-004",
+  "item": "Butter",
+  "totalQty": 5390,
+  "bins": 106,
+  "byWarehouse": {
+   "W3": 5390
+  }
+ },
+ {
+  "sku": "ITM-005",
+  "item": "Frozen peas",
+  "totalQty": 5714,
+  "bins": 109,
+  "byWarehouse": {
+   "W3": 5714
+  }
+ },
+ {
+  "sku": "ITM-006",
+  "item": "Ice cream",
+  "totalQty": 5802,
+  "bins": 104,
+  "byWarehouse": {
+   "W3": 5802
+  }
+ },
+ {
+  "sku": "ITM-007",
+  "item": "Fresh juice",
+  "totalQty": 4909,
+  "bins": 98,
+  "byWarehouse": {
+   "W3": 4909
+  }
+ },
+ {
+  "sku": "ITM-008",
+  "item": "Eggs",
+  "totalQty": 4609,
+  "bins": 96,
+  "byWarehouse": {
+   "W3": 4609
+  }
+ },
+ {
+  "sku": "ITM-009",
+  "item": "Rice sacks",
+  "totalQty": 10568,
+  "bins": 78,
+  "byWarehouse": {
+   "W1": 5842,
+   "W3": 4726
+  }
+ },
+ {
+  "sku": "ITM-010",
+  "item": "Sugar sacks",
+  "totalQty": 9113,
+  "bins": 70,
+  "byWarehouse": {
+   "W1": 5181,
+   "W3": 3932
+  }
+ },
+ {
+  "sku": "ITM-011",
+  "item": "Cement bags",
+  "totalQty": 8792,
+  "bins": 74,
+  "byWarehouse": {
+   "W1": 4298,
+   "W3": 4494
+  }
+ },
+ {
+  "sku": "ITM-012",
+  "item": "Fertilizer",
+  "totalQty": 9711,
+  "bins": 72,
+  "byWarehouse": {
+   "W1": 5465,
+   "W3": 4246
+  }
+ },
+ {
+  "sku": "ITM-013",
+  "item": "Tyres",
+  "totalQty": 8792,
+  "bins": 73,
+  "byWarehouse": {
+   "W1": 5728,
+   "W3": 3064
+  }
+ },
+ {
+  "sku": "ITM-014",
+  "item": "Flour sacks",
+  "totalQty": 9574,
+  "bins": 74,
+  "byWarehouse": {
+   "W1": 6501,
+   "W3": 3073
+  }
+ },
+ {
+  "sku": "ITM-015",
+  "item": "Cooking oil drums",
+  "totalQty": 10692,
+  "bins": 82,
+  "byWarehouse": {
+   "W1": 6663,
+   "W3": 4029
+  }
+ },
+ {
+  "sku": "ITM-016",
+  "item": "Steel pipes",
+  "totalQty": 10390,
+  "bins": 78,
+  "byWarehouse": {
+   "W1": 6172,
+   "W3": 4218
+  }
+ },
+ {
+  "sku": "ITM-017",
+  "item": "Tea cartons",
+  "totalQty": 18700,
+  "bins": 288,
+  "byWarehouse": {
+   "W1": 12606,
+   "W2": 1300,
+   "W3": 4794
+  }
+ },
+ {
+  "sku": "ITM-018",
+  "item": "Coffee cartons",
+  "totalQty": 20700,
+  "bins": 305,
+  "byWarehouse": {
+   "W1": 14062,
+   "W2": 1440,
+   "W3": 5198
+  }
+ },
+ {
+  "sku": "ITM-019",
+  "item": "Soap cartons",
+  "totalQty": 17540,
+  "bins": 278,
+  "byWarehouse": {
+   "W1": 12523,
+   "W2": 801,
+   "W3": 4216
+  }
+ },
+ {
+  "sku": "ITM-020",
+  "item": "Shampoo cartons",
+  "totalQty": 18312,
+  "bins": 289,
+  "byWarehouse": {
+   "W1": 12427,
+   "W2": 924,
+   "W3": 4961
+  }
+ },
+ {
+  "sku": "ITM-021",
+  "item": "Paper reams",
+  "totalQty": 16646,
+  "bins": 275,
+  "byWarehouse": {
+   "W1": 12377,
+   "W2": 635,
+   "W3": 3634
+  }
+ },
+ {
+  "sku": "ITM-022",
+  "item": "Packaging boxes",
+  "totalQty": 19359,
+  "bins": 300,
+  "byWarehouse": {
+   "W1": 13683,
+   "W2": 1060,
+   "W3": 4616
+  }
+ },
+ {
+  "sku": "ITM-023",
+  "item": "Bottled water",
+  "totalQty": 18710,
+  "bins": 301,
+  "byWarehouse": {
+   "W1": 13121,
+   "W2": 1582,
+   "W3": 4007
+  }
+ },
+ {
+  "sku": "ITM-024",
+  "item": "Canned food",
+  "totalQty": 20699,
+  "bins": 319,
+  "byWarehouse": {
+   "W1": 14564,
+   "W2": 1412,
+   "W3": 4723
+  }
+ },
+ {
+  "sku": "ITM-025",
+  "item": "Noodles",
+  "totalQty": 19930,
+  "bins": 304,
+  "byWarehouse": {
+   "W1": 14276,
+   "W2": 1467,
+   "W3": 4187
+  }
+ },
+ {
+  "sku": "ITM-026",
+  "item": "Biscuits",
+  "totalQty": 15596,
+  "bins": 243,
+  "byWarehouse": {
+   "W1": 11197,
+   "W2": 761,
+   "W3": 3638
+  }
+ },
+ {
+  "sku": "ITM-027",
+  "item": "Detergent",
+  "totalQty": 18155,
+  "bins": 284,
+  "byWarehouse": {
+   "W1": 12580,
+   "W2": 1134,
+   "W3": 4441
+  }
+ },
+ {
+  "sku": "ITM-028",
+  "item": "Paint cans",
+  "totalQty": 16686,
+  "bins": 258,
+  "byWarehouse": {
+   "W1": 11573,
+   "W2": 1025,
+   "W3": 4088
+  }
+ },
+ {
+  "sku": "ITM-029",
+  "item": "Bolts",
+  "totalQty": 7746,
+  "bins": 238,
+  "byWarehouse": {
+   "W1": 5053,
+   "W2": 1553,
+   "W3": 1140
+  }
+ },
+ {
+  "sku": "ITM-030",
+  "item": "Nuts",
+  "totalQty": 8081,
+  "bins": 253,
+  "byWarehouse": {
+   "W1": 5136,
+   "W2": 1396,
+   "W3": 1549
+  }
+ },
+ {
+  "sku": "ITM-031",
+  "item": "Washers",
+  "totalQty": 7739,
+  "bins": 251,
+  "byWarehouse": {
+   "W1": 4820,
+   "W2": 1556,
+   "W3": 1363
+  }
+ },
+ {
+  "sku": "ITM-032",
+  "item": "Screws",
+  "totalQty": 8460,
+  "bins": 270,
+  "byWarehouse": {
+   "W1": 5482,
+   "W2": 1585,
+   "W3": 1393
+  }
+ },
+ {
+  "sku": "ITM-033",
+  "item": "Batteries",
+  "totalQty": 7411,
+  "bins": 248,
+  "byWarehouse": {
+   "W1": 4782,
+   "W2": 1518,
+   "W3": 1111
+  }
+ },
+ {
+  "sku": "ITM-034",
+  "item": "Light bulbs",
+  "totalQty": 7898,
+  "bins": 253,
+  "byWarehouse": {
+   "W1": 5077,
+   "W2": 1962,
+   "W3": 859
+  }
+ },
+ {
+  "sku": "ITM-035",
+  "item": "Tape rolls",
+  "totalQty": 8307,
+  "bins": 269,
+  "byWarehouse": {
+   "W1": 5423,
+   "W2": 1890,
+   "W3": 994
+  }
+ },
+ {
+  "sku": "ITM-036",
+  "item": "Pens",
+  "totalQty": 7943,
+  "bins": 263,
+  "byWarehouse": {
+   "W1": 5419,
+   "W2": 1330,
+   "W3": 1194
+  }
+ },
+ {
+  "sku": "ITM-037",
+  "item": "Work gloves",
+  "totalQty": 7561,
+  "bins": 240,
+  "byWarehouse": {
+   "W1": 5068,
+   "W2": 1364,
+   "W3": 1129
+  }
+ },
+ {
+  "sku": "ITM-038",
+  "item": "Medicine boxes",
+  "totalQty": 7826,
+  "bins": 252,
+  "byWarehouse": {
+   "W1": 4899,
+   "W2": 1619,
+   "W3": 1308
+  }
+ },
+ {
+  "sku": "ITM-039",
+  "item": "Sensors",
+  "totalQty": 7327,
+  "bins": 242,
+  "byWarehouse": {
+   "W1": 4718,
+   "W2": 1542,
+   "W3": 1067
+  }
+ },
+ {
+  "sku": "ITM-040",
+  "item": "Cable reels",
+  "totalQty": 7381,
+  "bins": 239,
+  "byWarehouse": {
+   "W1": 4494,
+   "W2": 1835,
+   "W3": 1052
+  }
+ }
+]

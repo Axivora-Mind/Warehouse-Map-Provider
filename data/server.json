@@ -1,0 +1,33 @@
+{
+ "mode": "demo",
+ "simulate": {
+  "orders": true,
+  "stockChanges": true,
+  "gateTraffic": true
+ },
+ "security": {
+  "rateLimitPerMinute": 1200,
+  "corsOrigin": "*",
+  "maxBodyBytes": 1000000,
+  "protectReads": false,
+  "hidePhones": false
+ },
+ "state": {
+  "file": "",
+  "saveEverySeconds": 10
+ },
+ "externalTimeoutSeconds": 0,
+ "notes": "mode \"external\" turns every simulation off (only your own data). apiKey comes from the API_KEY environment variable. state.file e.g. \"state/state.json\" keeps stock and gates over restarts. Environment variables MODE, API_KEY, RATE_LIMIT, CORS_ORIGIN, PROTECT_READS, STATE_FILE, EXTERNAL_TIMEOUT override this file. ui = the first settings every map gets (voice on / off, voiceGender woman or man, voiceLang, driveCamera, driveTilt); uiByWarehouse overrides them for one warehouse, e.g. {\"W2\":{\"voiceGender\":\"male\"}}. A page can still choose its own. security.hidePhones (HIDE_PHONES=1) keeps employee mobile numbers on the server.",
+ "ui": {
+  "voice": true,
+  "voiceGender": "female",
+  "voiceLang": "en-US",
+  "driveCamera": "perspective",
+  "driveTilt": 50
+ },
+ "uiByWarehouse": {
+  "W1": {},
+  "W2": {},
+  "W3": {}
+ }
+}

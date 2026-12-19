@@ -1,0 +1,145 @@
+[
+ {
+  "warehouse": "W1",
+  "warehouseName": "Production hall 2",
+  "id": "W1-RR1",
+  "name": "Rest room",
+  "location": "east part of the warehouse",
+  "position": {
+   "x": 94.2,
+   "y": 47
+  },
+  "sizeM": {
+   "w": 12,
+   "h": 8
+  },
+  "areaM2": 96,
+  "center": {
+   "x": 100.2,
+   "y": 51
+  },
+  "bounds": {
+   "x1": 94.2,
+   "y1": 47,
+   "x2": 106.2,
+   "y2": 55
+  },
+  "door": {
+   "x": 100.2,
+   "y": 55
+  },
+  "doorSide": "south",
+  "road": "W1-K90",
+  "seatSpots": 28,
+  "capacityEmployees": 112,
+  "packingStations": [
+   {
+    "id": "W1-PS1",
+    "gate": "W1-OUT-1",
+    "x": 102.4,
+    "y": 14,
+    "w": 5.2,
+    "h": 3
+   },
+   {
+    "id": "W1-PS2",
+    "gate": "W1-OUT-2",
+    "x": 70.4,
+    "y": 14,
+    "w": 5.2,
+    "h": 3
+   }
+  ],
+  "note": "x, y are metres from the top-left corner of the warehouse"
+ },
+ {
+  "warehouse": "W2",
+  "warehouseName": "Small storeroom",
+  "id": "W2-RR1",
+  "name": "Rest room",
+  "location": "east part of the warehouse",
+  "position": {
+   "x": 36.5,
+   "y": 17
+  },
+  "sizeM": {
+   "w": 6,
+   "h": 8
+  },
+  "areaM2": 48,
+  "center": {
+   "x": 39.5,
+   "y": 21
+  },
+  "bounds": {
+   "x1": 36.5,
+   "y1": 17,
+   "x2": 42.5,
+   "y2": 25
+  },
+  "door": {
+   "x": 42.5,
+   "y": 21
+  },
+  "doorSide": "east",
+  "road": "W2-K90",
+  "seatSpots": 12,
+  "capacityEmployees": 48,
+  "packingStations": [
+   {
+    "id": "W2-PS1",
+    "gate": "W2-OUT-1",
+    "x": 35.4,
+    "y": 33,
+    "w": 4.2,
+    "h": 2.6
+   }
+  ],
+  "note": "x, y are metres from the top-left corner of the warehouse"
+ },
+ {
+  "warehouse": "W3",
+  "warehouseName": "Cold & bulk depot (L-shape)",
+  "id": "W3-RR1",
+  "name": "Rest room",
+  "location": "north-east part of the warehouse",
+  "position": {
+   "x": 83,
+   "y": 13.7
+  },
+  "sizeM": {
+   "w": 6,
+   "h": 8
+  },
+  "areaM2": 48,
+  "center": {
+   "x": 86,
+   "y": 17.7
+  },
+  "bounds": {
+   "x1": 83,
+   "y1": 13.7,
+   "x2": 89,
+   "y2": 21.7
+  },
+  "door": {
+   "x": 83,
+   "y": 17.7
+  },
+  "doorSide": "west",
+  "road": "W3-K90",
+  "seatSpots": 12,
+  "capacityEmployees": 48,
+  "packingStations": [
+   {
+    "id": "W3-PS1",
+    "gate": "W3-OUT-1",
+    "x": 83,
+    "y": 7.7,
+    "w": 5.2,
+    "h": 3
+   }
+  ],
+  "note": "x, y are metres from the top-left corner of the warehouse"
+ }
+]

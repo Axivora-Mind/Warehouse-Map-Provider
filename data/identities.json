@@ -1,0 +1,11 @@
+{
+ "firstNames": ["Kasun","Nimal","Sunil","Amal","Ruwan","Chamari","Dilani","Nadeesha","Tharindu","Isuru","Malini","Sanduni","Pradeep","Lakmal","Janaka","Priyanka","Hasini","Kumari","Saman","Dinesh"],
+ "lastNames": ["Perera","Fernando","Silva","Jayasinghe","Wickramasinghe","Bandara","Rajapaksa","Gunawardena","De Silva","Senanayake","Dissanayake","Herath","Karunaratne","Weerasinghe","Amarasinghe","Ranasinghe","Samarasinghe","Liyanage","Ekanayake","Abeysekera"],
+ "roles": ["Picker","Loader","Packer","Stock controller","Receiving clerk"],
+ "shifts": ["A (06:00-14:00)","B (14:00-22:00)","C (22:00-06:00)"],
+ "forkliftModels": ["Toyota 8FG25","Hyster H3.0FT","Linde H30","Crown C-5"],
+ "robotModels": ["Robodog MG-T12","Bulldog MiR600","Roborex OT-T12"],
+ "prefixes": { "employee": "EMP", "forklift": "FL", "robot": "RB", "cart": "CT" },
+ "overrides": {},
+ "notes": "Codes are made by the server: EMP-001.., FL-01.., RB-01.., CT-01.. (numbers count up per warehouse and are never reused). Names for employees come from the two name lists. Put your own names in 'overrides', for example {\"EMP-003\": {\"name\": \"Ayesha Khan\"}}, or rename live with POST /api/identity."
+}
