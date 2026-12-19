@@ -903,22 +903,22 @@ Future&lt;void&gt; pushPosition(double x, double y) async {
 <p class="si">Package එක වෙනත් ඕනෑම library එකක් වගේ install කළ හැකි ලෙස සූදානම්. එහි ඇත: සිතියම library එක (<code>main</code>), <b>React component</b> එකක් (<code>/react</code>), <b>TypeScript types</b>, උදාහරණ දත්ත (<code>/data/*</code>, <code>/schema/*</code>) සහ demo server එක පටන් ගන්න විධානයක් (<code>warehouse-map-server</code>). පරීක්ෂා කළා: <code>npm pack</code>, පිරිසිදු project එකකට install, Node හි import, React component එක server එකේ render (SSR), TypeScript compile, සහ server විධානය ධාවනය.</p>
 <h3><span class="en">What the package exposes</span><span class="si">Package එක විවෘත කරන දේ</span></h3>
 <table><tr><th><span class="en">You write</span><span class="si">ඔබ ලියන්නේ</span></th><th><span class="en">You get</span><span class="si">ලැබෙන්නේ</span></th></tr>
-<tr><td><code>import WarehouseMap from '@your-org/warehouse-map'</code></td><td><span class="en">The library (<code>mount</code>, <code>setTheme</code> ...) with TypeScript types.</span><span class="si">Library එක (<code>mount</code>, <code>setTheme</code> ...) TypeScript types සමඟ.</span></td></tr>
-<tr><td><code>import { WarehouseView } from '@your-org/warehouse-map/react'</code></td><td><span class="en">The React component (needs React 17+).</span><span class="si">React component එක (React 17+ ඕන).</span></td></tr>
-<tr><td><code>import rackTypes from '@your-org/warehouse-map/data/rack-types.json'</code></td><td><span class="en">Sample data and JSON schemas.</span><span class="si">උදාහරණ දත්ත සහ JSON schemas.</span></td></tr>
+<tr><td><code>import WarehouseMap from '@axivora-mind/warehouse-map'</code></td><td><span class="en">The library (<code>mount</code>, <code>setTheme</code> ...) with TypeScript types.</span><span class="si">Library එක (<code>mount</code>, <code>setTheme</code> ...) TypeScript types සමඟ.</span></td></tr>
+<tr><td><code>import { WarehouseView } from '@axivora-mind/warehouse-map/react'</code></td><td><span class="en">The React component (needs React 17+).</span><span class="si">React component එක (React 17+ ඕන).</span></td></tr>
+<tr><td><code>import rackTypes from '@axivora-mind/warehouse-map/data/rack-types.json'</code></td><td><span class="en">Sample data and JSON schemas.</span><span class="si">උදාහරණ දත්ත සහ JSON schemas.</span></td></tr>
 <tr><td><code>npx warehouse-map-server 5173</code></td><td><span class="en">Starts the demo / live server (map page, API, docs).</span><span class="si">Demo / live server එක පටන් ගනී (සිතියම් පිටුව, API, docs).</span></td></tr></table>
 
 <h3><span class="en">Step 1 - Name the package</span><span class="si">පියවර 1 - Package එකට නම දෙන්න</span></h3>
-<p class="en">Open <code>package.json</code> and change these three lines. <code>name</code> must be unique on npm: use your own scope (<code>@yourname/warehouse-map</code>) or a plain unique name.</p>
-<p class="si"><code>package.json</code> විවෘත කර මෙම පේළි තුන වෙනස් කරන්න. <code>name</code> npm හි අද්විතීය විය යුතුය: ඔබේම scope එකක් (<code>@yourname/warehouse-map</code>) හෝ අද්විතීය සරල නමක් භාවිතා කරන්න.</p>
+<p class="en">Open <code>package.json</code> and change these three lines. <code>name</code> must be unique on npm: use your own scope (<code>@axivora-mind/warehouse-map</code>) or a plain unique name.</p>
+<p class="si"><code>package.json</code> විවෘත කර මෙම පේළි තුන වෙනස් කරන්න. <code>name</code> npm හි අද්විතීය විය යුතුය: ඔබේම scope එකක් (<code>@axivora-mind/warehouse-map</code>) හෝ අද්විතීය සරල නමක් භාවිතා කරන්න.</p>
 <pre data-lang="json" data-file="package.json"><code>{
-  "name": "@yourname/warehouse-map",
+  "name": "@axivora-mind/warehouse-map",
   "version": "1.1.0",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/yourname/warehouse-map.git" }
+  "repository": { "type": "git", "url": "git+https://github.com/Axivora-Mind/Warehouse-Map-Provider.git" }
 }</code></pre>
-<p class="en">Choose the licence yourself (the file says <code>UNLICENSED</code>, meaning nobody may use it). In the docs, replace <code>@your-org/warehouse-map</code> with your name.</p>
-<p class="si">බලපත්‍රය ඔබම තෝරන්න (ගොනුවේ <code>UNLICENSED</code> යයි; එනම් කිසිවෙකුට භාවිතා කළ නොහැක). ලේඛනයේ <code>@your-org/warehouse-map</code> ඔබේ නමට වෙනස් කරන්න.</p>
+<p class="en">Choose the licence yourself (the file says <code>UNLICENSED</code>, meaning nobody may use it). In the docs, replace <code>@axivora-mind/warehouse-map</code> with your name.</p>
+<p class="si">බලපත්‍රය ඔබම තෝරන්න (ගොනුවේ <code>UNLICENSED</code> යයි; එනම් කිසිවෙකුට භාවිතා කළ නොහැක). ලේඛනයේ <code>@axivora-mind/warehouse-map</code> ඔබේ නමට වෙනස් කරන්න.</p>
 
 <h3><span class="en">Step 2 - Put it in git</span><span class="si">පියවර 2 - Git වලට දමන්න</span></h3>
 <p class="en">Create an empty repository on GitHub (or GitLab, Azure DevOps) first, then:</p>
@@ -928,7 +928,7 @@ Future&lt;void&gt; pushPosition(double x, double y) async {
 > git add .
 > git commit -m "Warehouse map package 1.1.0"
 > git branch -M main
-> git remote add origin https://github.com/yourname/warehouse-map.git
+> git remote add origin https://github.com/Axivora-Mind/Warehouse-Map-Provider.git
 > git push -u origin main
 > git tag v1.1.0
 > git push origin v1.1.0</code></pre>
@@ -937,31 +937,31 @@ Future&lt;void&gt; pushPosition(double x, double y) async {
 
 <h3><span class="en">Step 3a - Install straight from git (no npm account needed)</span><span class="si">පියවර 3a - git වලින්ම කෙලින් install කිරීම (npm account එකක් ඕන නැත)</span></h3>
 <pre data-lang="term"><code># public repository, a tag
-> npm install github:yourname/warehouse-map#v1.1.0
+> npm install github:Axivora-Mind/Warehouse-Map-Provider#v1.1.0
 # or the full address
-> npm install git+https://github.com/yourname/warehouse-map.git#v1.1.0
+> npm install git+https://github.com/Axivora-Mind/Warehouse-Map-Provider.git#v1.1.0
 # private repository over SSH (needs your SSH key on GitHub)
-> npm install git+ssh://git@github.com/yourname/warehouse-map.git#v1.1.0</code></pre>
-<p class="en">npm adds a line to your project's <code>package.json</code> (<code>"@yourname/warehouse-map": "github:yourname/warehouse-map#v1.1.0"</code>), so the whole team gets the same version with <code>npm install</code>. The package has no build step, so installing from git works as it is.</p>
-<p class="si">npm ඔබේ project එකේ <code>package.json</code> වෙත පේළියක් එක් කරයි (<code>"@yourname/warehouse-map": "github:yourname/warehouse-map#v1.1.0"</code>); ඒ නිසා <code>npm install</code> මගින් මුළු කණ්ඩායමටම එකම version එක ලැබේ. Package එකට build පියවරක් නැති නිසා git වලින් install කිරීම එලෙසම වැඩ කරයි.</p>
+> npm install git+ssh://git@github.com/Axivora-Mind/Warehouse-Map-Provider.git#v1.1.0</code></pre>
+<p class="en">npm adds a line to your project's <code>package.json</code> (<code>"@axivora-mind/warehouse-map": "github:Axivora-Mind/Warehouse-Map-Provider#v1.1.0"</code>), so the whole team gets the same version with <code>npm install</code>. The package has no build step, so installing from git works as it is.</p>
+<p class="si">npm ඔබේ project එකේ <code>package.json</code> වෙත පේළියක් එක් කරයි (<code>"@axivora-mind/warehouse-map": "github:Axivora-Mind/Warehouse-Map-Provider#v1.1.0"</code>); ඒ නිසා <code>npm install</code> මගින් මුළු කණ්ඩායමටම එකම version එක ලැබේ. Package එකට build පියවරක් නැති නිසා git වලින් install කිරීම එලෙසම වැඩ කරයි.</p>
 
 <h3><span class="en">Step 3b - Publish to npm</span><span class="si">පියවර 3b - npm වෙත publish කිරීම</span></h3>
 <pre data-lang="term"><code>> npm login
 > npm pack --dry-run                       # see the files that will be published (about 30 files)
-> npm publish --access public              # first time, for a scoped name (@yourname/...)
-+ @yourname/warehouse-map@1.1.0</code></pre>
+> npm publish --access public              # first time, for a scoped name (@axivora-mind/...)
++ @axivora-mind/warehouse-map@1.1.0</code></pre>
 <ul class="en"><li><code>prepublishOnly</code> runs <code>npm run build</code> (validate + bundle) before publishing, so a broken data file stops the publish.</li><li>If your npm account has 2-factor authentication, npm asks for the one-time code.</li><li>Every publish needs a <b>new version</b>: <code>npm version patch</code> (1.1.1), <code>npm version minor</code> (1.2.0) or <code>npm version major</code>, then <code>git push --follow-tags</code> and <code>npm publish</code>.</li><li>Private use: <code>npm publish</code> with <code>"publishConfig": { "access": "restricted" }</code> (paid npm plan), or a private registry such as GitHub Packages or Verdaccio (<code>npm publish --registry https://your-registry</code>).</li></ul>
 <ul class="si"><li><code>prepublishOnly</code> publish කිරීමට පෙර <code>npm run build</code> (validate + bundle) ධාවනය කරයි; ඒ නිසා කැඩුණු data ගොනුවක් publish එක නවත්වයි.</li><li>ඔබේ npm account එකට 2-factor authentication ඇත්නම් npm එක-වරක් කේතය ඉල්ලයි.</li><li>හැම publish එකකටම <b>අලුත් version</b> එකක් ඕන: <code>npm version patch</code> (1.1.1), <code>npm version minor</code> (1.2.0) හෝ <code>npm version major</code>, ඉන්පසු <code>git push --follow-tags</code> සහ <code>npm publish</code>.</li><li>පුද්ගලික භාවිතය: <code>"publishConfig": { "access": "restricted" }</code> සමඟ <code>npm publish</code> (ගෙවන npm plan එකක්), නැතහොත් GitHub Packages හෝ Verdaccio වැනි පුද්ගලික registry එකක් (<code>npm publish --registry https://your-registry</code>).</li></ul>
 <div class="warn"><span class="en"><b>I did not publish or push anything.</b> Publishing to npm and pushing to git are public actions with your account, so those commands are for you to run.</span><span class="si"><b>මම කිසිවක් publish හෝ push කළේ නැහැ.</b> npm වෙත publish කිරීම සහ git වෙත push කිරීම ඔබේ account එකෙන් කරන ප්‍රසිද්ධ ක්‍රියා නිසා එම විධාන ධාවනය කළ යුත්තේ ඔබයි.</span></div>
 
 <h3><span class="en">Step 4 - Use it in your React project</span><span class="si">පියවර 4 - ඔබේ React project එකේ භාවිතය</span></h3>
 <pre data-lang="term"><code># inside your React project
-> npm install @yourname/warehouse-map
+> npm install @axivora-mind/warehouse-map
 # start the live / demo server in a second terminal (it ships inside the package)
 > npx warehouse-map-server 5173
 Warehouse map server: http://127.0.0.1:5173/   (admin console: /viewer/console.html)</code></pre>
 <pre data-lang="js" data-file="src/App.tsx"><code>import { useState } from 'react';
-import { WarehouseView } from '@yourname/warehouse-map/react';
+import { WarehouseView } from '@axivora-mind/warehouse-map/react';
 
 export default function App() {
   const [theme, setTheme] = useState&lt;'light' | 'dark'&gt;('light');
@@ -1011,7 +1011,7 @@ docker run -d --name warehouse-map -p 5173:5173 -e API_KEY=change-me -e MODE=ext
 docker compose up -d
 docker compose logs -f</code></pre></div>
 <div class="tabpanel"><pre data-lang="bash"><code># Node.js 18 or newer must be installed
-npm install @your-org/warehouse-map
+npm install @axivora-mind/warehouse-map
 HOST=0.0.0.0 API_KEY=change-me MODE=external STATE_FILE=state/state.json npx warehouse-map-server 5173   # Linux / macOS
 
 # keep it running after you close the window (any OS)
@@ -1043,7 +1043,7 @@ pm2 save &amp;&amp; pm2 startup                      # starts again after a rebo
 <tr><td><code>GET /api/health</code></td><td><span class="en">Use it for uptime checks and the load balancer.</span><span class="si">Uptime checks සහ load balancer සඳහා භාවිතා කරන්න.</span></td></tr></table>
 <h3><span class="en">If something goes wrong</span><span class="si">යමක් වැරදුණොත්</span></h3>
 <table><tr><th><span class="en">Message</span><span class="si">පණිවිඩය</span></th><th><span class="en">Fix</span><span class="si">විසඳුම</span></th></tr>
-<tr><td><code>403 Forbidden ... You do not have permission to publish</code></td><td><span class="en">The name is taken or is not yours. Use your own scope: <code>@yourname/warehouse-map</code> and <code>--access public</code>.</span><span class="si">නම වෙනත් අයෙකුගේ. ඔබේම scope එකක්: <code>@yourname/warehouse-map</code> සහ <code>--access public</code>.</span></td></tr>
+<tr><td><code>403 Forbidden ... You do not have permission to publish</code></td><td><span class="en">The name is taken or is not yours. Use your own scope: <code>@axivora-mind/warehouse-map</code> and <code>--access public</code>.</span><span class="si">නම වෙනත් අයෙකුගේ. ඔබේම scope එකක්: <code>@axivora-mind/warehouse-map</code> සහ <code>--access public</code>.</span></td></tr>
 <tr><td><code>You cannot publish over the previously published versions</code></td><td><span class="en">That version number is used. Run <code>npm version patch</code> first.</span><span class="si">එම version අංකය භාවිතා වී ඇත. පළමුව <code>npm version patch</code> ධාවනය කරන්න.</span></td></tr>
 <tr><td><code>EOTP</code></td><td><span class="en">Two-factor is on: add <code>--otp=123456</code> (the code of your authenticator app) or use an Automation token.</span><span class="si">Two-factor on ඇත: <code>--otp=123456</code> (ඔබේ authenticator app කේතය) එකතු කරන්න, හෝ Automation token එකක් භාවිතා කරන්න.</span></td></tr>
 <tr><td><code>ERR_CONNECTION_REFUSED</code> <span class="en">in the page</span><span class="si">පිටුවේ</span></td><td><span class="en">The server is not running or <code>baseUrl</code> is wrong.</span><span class="si">Server එක ධාවනය නොවේ හෝ <code>baseUrl</code> වැරදියි.</span></td></tr>
@@ -1054,7 +1054,7 @@ pm2 save &amp;&amp; pm2 startup                      # starts again after a rebo
 > npm install ../warehouse-package
 # or link it, so edits show up at once
 > cd ../warehouse-package &amp;&amp; npm link
-> cd ../my-react-app &amp;&amp; npm link @yourname/warehouse-map</code></pre>
+> cd ../my-react-app &amp;&amp; npm link @axivora-mind/warehouse-map</code></pre>
 </section>
 
 <section id="examples">

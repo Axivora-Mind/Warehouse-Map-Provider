@@ -39,11 +39,11 @@ Click a forklift, robot or employee: a blue route line with numbered stops and a
 
 ## Install as an npm package (React)
 ```
-npm install @your-org/warehouse-map        # after you publish it, or: npm install github:you/warehouse-map#v1.1.0
+npm install @axivora-mind/warehouse-map        # after you publish it, or: npm install github:you/warehouse-map#v1.1.0
 npx warehouse-map-server 5173              # the live / demo server
 ```
 ```js
-import { WarehouseView } from '@your-org/warehouse-map/react';
+import { WarehouseView } from '@axivora-mind/warehouse-map/react';
 <WarehouseView baseUrl="http://127.0.0.1:5173" warehouse="W1" theme="auto" onBayClick={b => console.log(b.code)} />
 ```
 Exports: `.` (library + TypeScript types), `./react`, `./data/*`, `./schema/*`, bin `warehouse-map-server`. Rename the package in `package.json` first (see the documentation, "Install as an npm package").

@@ -1,4 +1,4 @@
-/** Warehouse Map - type definitions. Works with  import WarehouseMap from '@your-org/warehouse-map'  (esModuleInterop) or the global WarehouseMap. */
+/** Warehouse Map - type definitions. Works with  import WarehouseMap from '@axivora-mind/warehouse-map'  (esModuleInterop) or the global WarehouseMap. */
 declare class WarehouseMap {
   constructor(container: HTMLElement, options?: WarehouseMap.Options);
   static mount(container: HTMLElement, options?: WarehouseMap.Options): Promise<WarehouseMap>;

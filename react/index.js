@@ -1,6 +1,6 @@
 'use strict';
 /* React component for the warehouse map.
- *   import { WarehouseView } from '@your-org/warehouse-map/react';
+ *   import { WarehouseView } from '@axivora-mind/warehouse-map/react';
  *   <WarehouseView baseUrl="http://127.0.0.1:5173" warehouse="W1" theme="auto" onBayClick={b => console.log(b.code)} />
  * It needs React 17+ (peer dependency). No JSX / build step is needed for this file. */
 var React = require('react');

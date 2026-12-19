@@ -8,9 +8,9 @@ Plain JavaScript, no dependencies. React component, TypeScript types and a Node.
 ![node](https://img.shields.io/badge/node-%3E%3D18-3c873a)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-188038)
 ![tests](https://img.shields.io/badge/tests-35%20node%20%2B%2059%20browser-1a73e8)
-![license](https://img.shields.io/badge/license-set%20yours-lightgrey)
-<!-- After you publish, add:  [![npm](https://img.shields.io/npm/v/@yourname/warehouse-map)](https://www.npmjs.com/package/@yourname/warehouse-map)
-     and the CI badge:        [![CI](https://github.com/yourname/warehouse-map/actions/workflows/ci.yml/badge.svg)](https://github.com/yourname/warehouse-map/actions) -->
+![license](https://img.shields.io/badge/license-MIT-blue)
+<!-- After you publish, add:  [![npm](https://img.shields.io/npm/v/@axivora-mind/warehouse-map)](https://www.npmjs.com/package/@axivora-mind/warehouse-map)
+     and the CI badge:        [![CI](https://github.com/Axivora-Mind/Warehouse-Map-Provider/actions/workflows/ci.yml/badge.svg)](https://github.com/Axivora-Mind/Warehouse-Map-Provider/actions) -->
 
 <img src="docs/images/overview-light.jpg" alt="The warehouse map in light mode" width="860">
 
@@ -84,12 +84,12 @@ npm start
 ### React
 
 ```bash
-npm install @yourname/warehouse-map
+npm install @axivora-mind/warehouse-map
 npx warehouse-map-server 5173
 ```
 
 ```tsx
-import { WarehouseView } from '@yourname/warehouse-map/react';
+import { WarehouseView } from '@axivora-mind/warehouse-map/react';
 
 <WarehouseView baseUrl="http://127.0.0.1:5173" warehouse="W1" theme="auto"
                onBayClick={(bay) => console.log(bay.code)} />
@@ -141,7 +141,7 @@ Pushing a tag such as `v1.2.0` makes GitHub publish to npm after the tests pass 
 ## Security
 
 The package was reviewed and tested with real attacks (path traversal, wrong keys, oversized and malformed bodies, hostile text in every live field). Built in: public folders only, API key for every write (constant-time compare), no listening on the network without a key, request and unit limits, a Content-Security-Policy and other headers, escaping of all text, no runtime dependencies (`npm audit`: 0), Docker image runs as a non-root user.
-For real data set `API_KEY`, `PROTECT_READS=1`, `CORS_ORIGIN`, `HIDE_PHONES=1` and put the server behind https. Details: the documentation page **Server settings**, section *Security*. Report problems privately to the maintainers (add a `SECURITY.md` with your contact).
+For real data set `API_KEY`, `PROTECT_READS=1`, `CORS_ORIGIN`, `HIDE_PHONES=1` and put the server behind https. Details: the documentation page **Server settings**, section *Security*. Report problems privately to the maintainers, see [`SECURITY.md`](SECURITY.md).
 
 ## Project layout
 
@@ -179,7 +179,4 @@ The built documentation is plain static files in `docs/`. In your repository ope
 
 ---
 
-**License:** not chosen yet. Add a `LICENSE` file and set `license` in `package.json` before you publish.
-The package name `@your-org/warehouse-map` in `package.json` must be changed to your own scope.
-"# Warehouse-Map-Provider" 
-"# Warehouse-Map-Provider" 
+**License:** [MIT](LICENSE). Package name: `@axivora-mind/warehouse-map`.

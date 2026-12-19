@@ -1517,21 +1517,21 @@ Future&lt;void&gt; pushPosition(double x, double y) async {
 
 <h3><span>What the package exposes</span></h3>
 <table><tr><th><span>You write</span></th><th><span>You get</span></th></tr>
-<tr><td><code>import WarehouseMap from '@your-org/warehouse-map'</code></td><td><span>The library (<code>mount</code>, <code>setTheme</code> ...) with TypeScript types.</span></td></tr>
-<tr><td><code>import { WarehouseView } from '@your-org/warehouse-map/react'</code></td><td><span>The React component (needs React 17+).</span></td></tr>
-<tr><td><code>import rackTypes from '@your-org/warehouse-map/data/rack-types.json'</code></td><td><span>Sample data and JSON schemas.</span></td></tr>
+<tr><td><code>import WarehouseMap from '@axivora-mind/warehouse-map'</code></td><td><span>The library (<code>mount</code>, <code>setTheme</code> ...) with TypeScript types.</span></td></tr>
+<tr><td><code>import { WarehouseView } from '@axivora-mind/warehouse-map/react'</code></td><td><span>The React component (needs React 17+).</span></td></tr>
+<tr><td><code>import rackTypes from '@axivora-mind/warehouse-map/data/rack-types.json'</code></td><td><span>Sample data and JSON schemas.</span></td></tr>
 <tr><td><code>npx warehouse-map-server 5173</code></td><td><span>Starts the demo / live server (map page, API, docs).</span></td></tr></table>
 
 <h3><span>Step 1 - Name the package</span></h3>
-<p>Open <code>package.json</code> and change these three lines. <code>name</code> must be unique on npm: use your own scope (<code>@yourname/warehouse-map</code>) or a plain unique name.</p>
+<p>Open <code>package.json</code> and change these three lines. <code>name</code> must be unique on npm: use your own scope (<code>@axivora-mind/warehouse-map</code>) or a plain unique name.</p>
 
 <pre data-lang="json" data-file="package.json"><code>{
-  "name": "@yourname/warehouse-map",
+  "name": "@axivora-mind/warehouse-map",
   "version": "1.1.0",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/yourname/warehouse-map.git" }
+  "repository": { "type": "git", "url": "git+https://github.com/Axivora-Mind/Warehouse-Map-Provider.git" }
 }</code></pre>
-<p>Choose the licence yourself (the file says <code>UNLICENSED</code>, meaning nobody may use it). In the docs, replace <code>@your-org/warehouse-map</code> with your name.</p>
+<p>Choose the licence yourself (the file says <code>UNLICENSED</code>, meaning nobody may use it). In the docs, replace <code>@axivora-mind/warehouse-map</code> with your name.</p>
 
 
 <h3><span>Step 2 - Put it in git</span></h3>
@@ -1542,7 +1542,7 @@ Future&lt;void&gt; pushPosition(double x, double y) async {
 > git add .
 > git commit -m "Warehouse map package 1.1.0"
 > git branch -M main
-> git remote add origin https://github.com/yourname/warehouse-map.git
+> git remote add origin https://github.com/Axivora-Mind/Warehouse-Map-Provider.git
 > git push -u origin main
 > git tag v1.1.0
 > git push origin v1.1.0</code></pre>
@@ -1551,31 +1551,31 @@ Future&lt;void&gt; pushPosition(double x, double y) async {
 
 <h3><span>Step 3a - Install straight from git (no npm account needed)</span></h3>
 <pre data-lang="term"><code># public repository, a tag
-> npm install github:yourname/warehouse-map#v1.1.0
+> npm install github:Axivora-Mind/Warehouse-Map-Provider#v1.1.0
 # or the full address
-> npm install git+https://github.com/yourname/warehouse-map.git#v1.1.0
+> npm install git+https://github.com/Axivora-Mind/Warehouse-Map-Provider.git#v1.1.0
 # private repository over SSH (needs your SSH key on GitHub)
-> npm install git+ssh://git@github.com/yourname/warehouse-map.git#v1.1.0</code></pre>
-<p>npm adds a line to your project's <code>package.json</code> (<code>"@yourname/warehouse-map": "github:yourname/warehouse-map#v1.1.0"</code>), so the whole team gets the same version with <code>npm install</code>. The package has no build step, so installing from git works as it is.</p>
+> npm install git+ssh://git@github.com/Axivora-Mind/Warehouse-Map-Provider.git#v1.1.0</code></pre>
+<p>npm adds a line to your project's <code>package.json</code> (<code>"@axivora-mind/warehouse-map": "github:Axivora-Mind/Warehouse-Map-Provider#v1.1.0"</code>), so the whole team gets the same version with <code>npm install</code>. The package has no build step, so installing from git works as it is.</p>
 
 
 <h3><span>Step 3b - Publish to npm</span></h3>
 <pre data-lang="term"><code>> npm login
 > npm pack --dry-run                       # see the files that will be published (about 30 files)
-> npm publish --access public              # first time, for a scoped name (@yourname/...)
-+ @yourname/warehouse-map@1.1.0</code></pre>
+> npm publish --access public              # first time, for a scoped name (@axivora-mind/...)
++ @axivora-mind/warehouse-map@1.1.0</code></pre>
 <ul><li><code>prepublishOnly</code> runs <code>npm run build</code> (validate + bundle) before publishing, so a broken data file stops the publish.</li><li>If your npm account has 2-factor authentication, npm asks for the one-time code.</li><li>Every publish needs a <b>new version</b>: <code>npm version patch</code> (1.1.1), <code>npm version minor</code> (1.2.0) or <code>npm version major</code>, then <code>git push --follow-tags</code> and <code>npm publish</code>.</li><li>Private use: <code>npm publish</code> with <code>"publishConfig": { "access": "restricted" }</code> (paid npm plan), or a private registry such as GitHub Packages or Verdaccio (<code>npm publish --registry https://your-registry</code>).</li></ul>
 
 <div class="warn"><span><b>I did not publish or push anything.</b> Publishing to npm and pushing to git are public actions with your account, so those commands are for you to run.</span></div>
 
 <h3><span>Step 4 - Use it in your React project</span></h3>
 <pre data-lang="term"><code># inside your React project
-> npm install @yourname/warehouse-map
+> npm install @axivora-mind/warehouse-map
 # start the live / demo server in a second terminal (it ships inside the package)
 > npx warehouse-map-server 5173
 Warehouse map server: http://127.0.0.1:5173/   (admin console: /viewer/console.html)</code></pre>
 <pre data-lang="js" data-file="src/App.tsx"><code>import { useState } from 'react';
-import { WarehouseView } from '@yourname/warehouse-map/react';
+import { WarehouseView } from '@axivora-mind/warehouse-map/react';
 
 export default function App() {
   const [theme, setTheme] = useState&lt;'light' | 'dark'&gt;('light');
@@ -1625,7 +1625,7 @@ docker run -d --name warehouse-map -p 5173:5173 -e API_KEY=change-me -e MODE=ext
 docker compose up -d
 docker compose logs -f</code></pre></div>
 <div class="tabpanel"><pre data-lang="bash"><code># Node.js 18 or newer must be installed
-npm install @your-org/warehouse-map
+npm install @axivora-mind/warehouse-map
 HOST=0.0.0.0 API_KEY=change-me MODE=external STATE_FILE=state/state.json npx warehouse-map-server 5173   # Linux / macOS
 
 # keep it running after you close the window (any OS)
@@ -1657,7 +1657,7 @@ pm2 save &amp;&amp; pm2 startup                      # starts again after a rebo
 <tr><td><code>GET /api/health</code></td><td><span>Use it for uptime checks and the load balancer.</span></td></tr></table>
 <h3><span>If something goes wrong</span></h3>
 <table><tr><th><span>Message</span></th><th><span>Fix</span></th></tr>
-<tr><td><code>403 Forbidden ... You do not have permission to publish</code></td><td><span>The name is taken or is not yours. Use your own scope: <code>@yourname/warehouse-map</code> and <code>--access public</code>.</span></td></tr>
+<tr><td><code>403 Forbidden ... You do not have permission to publish</code></td><td><span>The name is taken or is not yours. Use your own scope: <code>@axivora-mind/warehouse-map</code> and <code>--access public</code>.</span></td></tr>
 <tr><td><code>You cannot publish over the previously published versions</code></td><td><span>That version number is used. Run <code>npm version patch</code> first.</span></td></tr>
 <tr><td><code>EOTP</code></td><td><span>Two-factor is on: add <code>--otp=123456</code> (the code of your authenticator app) or use an Automation token.</span></td></tr>
 <tr><td><code>ERR_CONNECTION_REFUSED</code> <span>in the page</span></td><td><span>The server is not running or <code>baseUrl</code> is wrong.</span></td></tr>
@@ -1668,29 +1668,29 @@ pm2 save &amp;&amp; pm2 startup                      # starts again after a rebo
 > npm install ../warehouse-package
 # or link it, so edits show up at once
 > cd ../warehouse-package &amp;&amp; npm link
-> cd ../my-react-app &amp;&amp; npm link @yourname/warehouse-map</code></pre>
+> cd ../my-react-app &amp;&amp; npm link @axivora-mind/warehouse-map</code></pre>
 `,si:`
 
 
 <p>Package \u0D91\u0D9A \u0DC0\u0DD9\u0DB1\u0DAD\u0DCA \u0D95\u0DB1\u0DD1\u0DB8 library \u0D91\u0D9A\u0D9A\u0DCA \u0DC0\u0D9C\u0DDA install \u0D9A\u0DC5 \u0DC4\u0DD0\u0D9A\u0DD2 \u0DBD\u0DD9\u0DC3 \u0DC3\u0DD6\u0DAF\u0DCF\u0DB1\u0DB8\u0DCA. \u0D91\u0DC4\u0DD2 \u0D87\u0DAD: \u0DC3\u0DD2\u0DAD\u0DD2\u0DBA\u0DB8 library \u0D91\u0D9A (<code>main</code>), <b>React component</b> \u0D91\u0D9A\u0D9A\u0DCA (<code>/react</code>), <b>TypeScript types</b>, \u0D8B\u0DAF\u0DCF\u0DC4\u0DBB\u0DAB \u0DAF\u0DAD\u0DCA\u0DAD (<code>/data/*</code>, <code>/schema/*</code>) \u0DC3\u0DC4 demo server \u0D91\u0D9A \u0DB4\u0DA7\u0DB1\u0DCA \u0D9C\u0DB1\u0DCA\u0DB1 \u0DC0\u0DD2\u0DB0\u0DCF\u0DB1\u0DBA\u0D9A\u0DCA (<code>warehouse-map-server</code>). \u0DB4\u0DBB\u0DD3\u0D9A\u0DCA\u0DC2\u0DCF \u0D9A\u0DC5\u0DCF: <code>npm pack</code>, \u0DB4\u0DD2\u0DBB\u0DD2\u0DC3\u0DD2\u0DAF\u0DD4 project \u0D91\u0D9A\u0D9A\u0DA7 install, Node \u0DC4\u0DD2 import, React component \u0D91\u0D9A server \u0D91\u0D9A\u0DDA render (SSR), TypeScript compile, \u0DC3\u0DC4 server \u0DC0\u0DD2\u0DB0\u0DCF\u0DB1\u0DBA \u0DB0\u0DCF\u0DC0\u0DB1\u0DBA.</p>
 <h3><span>Package \u0D91\u0D9A \u0DC0\u0DD2\u0DC0\u0DD8\u0DAD \u0D9A\u0DBB\u0DB1 \u0DAF\u0DDA</span></h3>
 <table><tr><th><span>\u0D94\u0DB6 \u0DBD\u0DD2\u0DBA\u0DB1\u0DCA\u0DB1\u0DDA</span></th><th><span>\u0DBD\u0DD0\u0DB6\u0DD9\u0DB1\u0DCA\u0DB1\u0DDA</span></th></tr>
-<tr><td><code>import WarehouseMap from '@your-org/warehouse-map'</code></td><td><span>Library \u0D91\u0D9A (<code>mount</code>, <code>setTheme</code> ...) TypeScript types \u0DC3\u0DB8\u0D9F.</span></td></tr>
-<tr><td><code>import { WarehouseView } from '@your-org/warehouse-map/react'</code></td><td><span>React component \u0D91\u0D9A (React 17+ \u0D95\u0DB1).</span></td></tr>
-<tr><td><code>import rackTypes from '@your-org/warehouse-map/data/rack-types.json'</code></td><td><span>\u0D8B\u0DAF\u0DCF\u0DC4\u0DBB\u0DAB \u0DAF\u0DAD\u0DCA\u0DAD \u0DC3\u0DC4 JSON schemas.</span></td></tr>
+<tr><td><code>import WarehouseMap from '@axivora-mind/warehouse-map'</code></td><td><span>Library \u0D91\u0D9A (<code>mount</code>, <code>setTheme</code> ...) TypeScript types \u0DC3\u0DB8\u0D9F.</span></td></tr>
+<tr><td><code>import { WarehouseView } from '@axivora-mind/warehouse-map/react'</code></td><td><span>React component \u0D91\u0D9A (React 17+ \u0D95\u0DB1).</span></td></tr>
+<tr><td><code>import rackTypes from '@axivora-mind/warehouse-map/data/rack-types.json'</code></td><td><span>\u0D8B\u0DAF\u0DCF\u0DC4\u0DBB\u0DAB \u0DAF\u0DAD\u0DCA\u0DAD \u0DC3\u0DC4 JSON schemas.</span></td></tr>
 <tr><td><code>npx warehouse-map-server 5173</code></td><td><span>Demo / live server \u0D91\u0D9A \u0DB4\u0DA7\u0DB1\u0DCA \u0D9C\u0DB1\u0DD3 (\u0DC3\u0DD2\u0DAD\u0DD2\u0DBA\u0DB8\u0DCA \u0DB4\u0DD2\u0DA7\u0DD4\u0DC0, API, docs).</span></td></tr></table>
 
 <h3><span>\u0DB4\u0DD2\u0DBA\u0DC0\u0DBB 1 - Package \u0D91\u0D9A\u0DA7 \u0DB1\u0DB8 \u0DAF\u0DD9\u0DB1\u0DCA\u0DB1</span></h3>
 
-<p><code>package.json</code> \u0DC0\u0DD2\u0DC0\u0DD8\u0DAD \u0D9A\u0DBB \u0DB8\u0DD9\u0DB8 \u0DB4\u0DDA\u0DC5\u0DD2 \u0DAD\u0DD4\u0DB1 \u0DC0\u0DD9\u0DB1\u0DC3\u0DCA \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1. <code>name</code> npm \u0DC4\u0DD2 \u0D85\u0DAF\u0DCA\u0DC0\u0DD2\u0DAD\u0DD3\u0DBA \u0DC0\u0DD2\u0DBA \u0DBA\u0DD4\u0DAD\u0DD4\u0DBA: \u0D94\u0DB6\u0DDA\u0DB8 scope \u0D91\u0D9A\u0D9A\u0DCA (<code>@yourname/warehouse-map</code>) \u0DC4\u0DDD \u0D85\u0DAF\u0DCA\u0DC0\u0DD2\u0DAD\u0DD3\u0DBA \u0DC3\u0DBB\u0DBD \u0DB1\u0DB8\u0D9A\u0DCA \u0DB7\u0DCF\u0DC0\u0DD2\u0DAD\u0DCF \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1.</p>
+<p><code>package.json</code> \u0DC0\u0DD2\u0DC0\u0DD8\u0DAD \u0D9A\u0DBB \u0DB8\u0DD9\u0DB8 \u0DB4\u0DDA\u0DC5\u0DD2 \u0DAD\u0DD4\u0DB1 \u0DC0\u0DD9\u0DB1\u0DC3\u0DCA \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1. <code>name</code> npm \u0DC4\u0DD2 \u0D85\u0DAF\u0DCA\u0DC0\u0DD2\u0DAD\u0DD3\u0DBA \u0DC0\u0DD2\u0DBA \u0DBA\u0DD4\u0DAD\u0DD4\u0DBA: \u0D94\u0DB6\u0DDA\u0DB8 scope \u0D91\u0D9A\u0D9A\u0DCA (<code>@axivora-mind/warehouse-map</code>) \u0DC4\u0DDD \u0D85\u0DAF\u0DCA\u0DC0\u0DD2\u0DAD\u0DD3\u0DBA \u0DC3\u0DBB\u0DBD \u0DB1\u0DB8\u0D9A\u0DCA \u0DB7\u0DCF\u0DC0\u0DD2\u0DAD\u0DCF \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1.</p>
 <pre data-lang="json" data-file="package.json"><code>{
-  "name": "@yourname/warehouse-map",
+  "name": "@axivora-mind/warehouse-map",
   "version": "1.1.0",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/yourname/warehouse-map.git" }
+  "repository": { "type": "git", "url": "git+https://github.com/Axivora-Mind/Warehouse-Map-Provider.git" }
 }</code></pre>
 
-<p>\u0DB6\u0DBD\u0DB4\u0DAD\u0DCA\u200D\u0DBB\u0DBA \u0D94\u0DB6\u0DB8 \u0DAD\u0DDD\u0DBB\u0DB1\u0DCA\u0DB1 (\u0D9C\u0DDC\u0DB1\u0DD4\u0DC0\u0DDA <code>UNLICENSED</code> \u0DBA\u0DBA\u0DD2; \u0D91\u0DB1\u0DB8\u0DCA \u0D9A\u0DD2\u0DC3\u0DD2\u0DC0\u0DD9\u0D9A\u0DD4\u0DA7 \u0DB7\u0DCF\u0DC0\u0DD2\u0DAD\u0DCF \u0D9A\u0DC5 \u0DB1\u0DDC\u0DC4\u0DD0\u0D9A). \u0DBD\u0DDA\u0D9B\u0DB1\u0DBA\u0DDA <code>@your-org/warehouse-map</code> \u0D94\u0DB6\u0DDA \u0DB1\u0DB8\u0DA7 \u0DC0\u0DD9\u0DB1\u0DC3\u0DCA \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1.</p>
+<p>\u0DB6\u0DBD\u0DB4\u0DAD\u0DCA\u200D\u0DBB\u0DBA \u0D94\u0DB6\u0DB8 \u0DAD\u0DDD\u0DBB\u0DB1\u0DCA\u0DB1 (\u0D9C\u0DDC\u0DB1\u0DD4\u0DC0\u0DDA <code>UNLICENSED</code> \u0DBA\u0DBA\u0DD2; \u0D91\u0DB1\u0DB8\u0DCA \u0D9A\u0DD2\u0DC3\u0DD2\u0DC0\u0DD9\u0D9A\u0DD4\u0DA7 \u0DB7\u0DCF\u0DC0\u0DD2\u0DAD\u0DCF \u0D9A\u0DC5 \u0DB1\u0DDC\u0DC4\u0DD0\u0D9A). \u0DBD\u0DDA\u0D9B\u0DB1\u0DBA\u0DDA <code>@axivora-mind/warehouse-map</code> \u0D94\u0DB6\u0DDA \u0DB1\u0DB8\u0DA7 \u0DC0\u0DD9\u0DB1\u0DC3\u0DCA \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1.</p>
 
 <h3><span>\u0DB4\u0DD2\u0DBA\u0DC0\u0DBB 2 - Git \u0DC0\u0DBD\u0DA7 \u0DAF\u0DB8\u0DB1\u0DCA\u0DB1</span></h3>
 
@@ -1700,7 +1700,7 @@ pm2 save &amp;&amp; pm2 startup                      # starts again after a rebo
 > git add .
 > git commit -m "Warehouse map package 1.1.0"
 > git branch -M main
-> git remote add origin https://github.com/yourname/warehouse-map.git
+> git remote add origin https://github.com/Axivora-Mind/Warehouse-Map-Provider.git
 > git push -u origin main
 > git tag v1.1.0
 > git push origin v1.1.0</code></pre>
@@ -1709,31 +1709,31 @@ pm2 save &amp;&amp; pm2 startup                      # starts again after a rebo
 
 <h3><span>\u0DB4\u0DD2\u0DBA\u0DC0\u0DBB 3a - git \u0DC0\u0DBD\u0DD2\u0DB1\u0DCA\u0DB8 \u0D9A\u0DD9\u0DBD\u0DD2\u0DB1\u0DCA install \u0D9A\u0DD2\u0DBB\u0DD3\u0DB8 (npm account \u0D91\u0D9A\u0D9A\u0DCA \u0D95\u0DB1 \u0DB1\u0DD0\u0DAD)</span></h3>
 <pre data-lang="term"><code># public repository, a tag
-> npm install github:yourname/warehouse-map#v1.1.0
+> npm install github:Axivora-Mind/Warehouse-Map-Provider#v1.1.0
 # or the full address
-> npm install git+https://github.com/yourname/warehouse-map.git#v1.1.0
+> npm install git+https://github.com/Axivora-Mind/Warehouse-Map-Provider.git#v1.1.0
 # private repository over SSH (needs your SSH key on GitHub)
-> npm install git+ssh://git@github.com/yourname/warehouse-map.git#v1.1.0</code></pre>
+> npm install git+ssh://git@github.com/Axivora-Mind/Warehouse-Map-Provider.git#v1.1.0</code></pre>
 
-<p>npm \u0D94\u0DB6\u0DDA project \u0D91\u0D9A\u0DDA <code>package.json</code> \u0DC0\u0DD9\u0DAD \u0DB4\u0DDA\u0DC5\u0DD2\u0DBA\u0D9A\u0DCA \u0D91\u0D9A\u0DCA \u0D9A\u0DBB\u0DBA\u0DD2 (<code>"@yourname/warehouse-map": "github:yourname/warehouse-map#v1.1.0"</code>); \u0D92 \u0DB1\u0DD2\u0DC3\u0DCF <code>npm install</code> \u0DB8\u0D9C\u0DD2\u0DB1\u0DCA \u0DB8\u0DD4\u0DC5\u0DD4 \u0D9A\u0DAB\u0DCA\u0DA9\u0DCF\u0DBA\u0DB8\u0DA7\u0DB8 \u0D91\u0D9A\u0DB8 version \u0D91\u0D9A \u0DBD\u0DD0\u0DB6\u0DDA. Package \u0D91\u0D9A\u0DA7 build \u0DB4\u0DD2\u0DBA\u0DC0\u0DBB\u0D9A\u0DCA \u0DB1\u0DD0\u0DAD\u0DD2 \u0DB1\u0DD2\u0DC3\u0DCF git \u0DC0\u0DBD\u0DD2\u0DB1\u0DCA install \u0D9A\u0DD2\u0DBB\u0DD3\u0DB8 \u0D91\u0DBD\u0DD9\u0DC3\u0DB8 \u0DC0\u0DD0\u0DA9 \u0D9A\u0DBB\u0DBA\u0DD2.</p>
+<p>npm \u0D94\u0DB6\u0DDA project \u0D91\u0D9A\u0DDA <code>package.json</code> \u0DC0\u0DD9\u0DAD \u0DB4\u0DDA\u0DC5\u0DD2\u0DBA\u0D9A\u0DCA \u0D91\u0D9A\u0DCA \u0D9A\u0DBB\u0DBA\u0DD2 (<code>"@axivora-mind/warehouse-map": "github:Axivora-Mind/Warehouse-Map-Provider#v1.1.0"</code>); \u0D92 \u0DB1\u0DD2\u0DC3\u0DCF <code>npm install</code> \u0DB8\u0D9C\u0DD2\u0DB1\u0DCA \u0DB8\u0DD4\u0DC5\u0DD4 \u0D9A\u0DAB\u0DCA\u0DA9\u0DCF\u0DBA\u0DB8\u0DA7\u0DB8 \u0D91\u0D9A\u0DB8 version \u0D91\u0D9A \u0DBD\u0DD0\u0DB6\u0DDA. Package \u0D91\u0D9A\u0DA7 build \u0DB4\u0DD2\u0DBA\u0DC0\u0DBB\u0D9A\u0DCA \u0DB1\u0DD0\u0DAD\u0DD2 \u0DB1\u0DD2\u0DC3\u0DCF git \u0DC0\u0DBD\u0DD2\u0DB1\u0DCA install \u0D9A\u0DD2\u0DBB\u0DD3\u0DB8 \u0D91\u0DBD\u0DD9\u0DC3\u0DB8 \u0DC0\u0DD0\u0DA9 \u0D9A\u0DBB\u0DBA\u0DD2.</p>
 
 <h3><span>\u0DB4\u0DD2\u0DBA\u0DC0\u0DBB 3b - npm \u0DC0\u0DD9\u0DAD publish \u0D9A\u0DD2\u0DBB\u0DD3\u0DB8</span></h3>
 <pre data-lang="term"><code>> npm login
 > npm pack --dry-run                       # see the files that will be published (about 30 files)
-> npm publish --access public              # first time, for a scoped name (@yourname/...)
-+ @yourname/warehouse-map@1.1.0</code></pre>
+> npm publish --access public              # first time, for a scoped name (@axivora-mind/...)
++ @axivora-mind/warehouse-map@1.1.0</code></pre>
 
 <ul><li><code>prepublishOnly</code> publish \u0D9A\u0DD2\u0DBB\u0DD3\u0DB8\u0DA7 \u0DB4\u0DD9\u0DBB <code>npm run build</code> (validate + bundle) \u0DB0\u0DCF\u0DC0\u0DB1\u0DBA \u0D9A\u0DBB\u0DBA\u0DD2; \u0D92 \u0DB1\u0DD2\u0DC3\u0DCF \u0D9A\u0DD0\u0DA9\u0DD4\u0DAB\u0DD4 data \u0D9C\u0DDC\u0DB1\u0DD4\u0DC0\u0D9A\u0DCA publish \u0D91\u0D9A \u0DB1\u0DC0\u0DAD\u0DCA\u0DC0\u0DBA\u0DD2.</li><li>\u0D94\u0DB6\u0DDA npm account \u0D91\u0D9A\u0DA7 2-factor authentication \u0D87\u0DAD\u0DCA\u0DB1\u0DB8\u0DCA npm \u0D91\u0D9A-\u0DC0\u0DBB\u0D9A\u0DCA \u0D9A\u0DDA\u0DAD\u0DBA \u0D89\u0DBD\u0DCA\u0DBD\u0DBA\u0DD2.</li><li>\u0DC4\u0DD0\u0DB8 publish \u0D91\u0D9A\u0D9A\u0DA7\u0DB8 <b>\u0D85\u0DBD\u0DD4\u0DAD\u0DCA version</b> \u0D91\u0D9A\u0D9A\u0DCA \u0D95\u0DB1: <code>npm version patch</code> (1.1.1), <code>npm version minor</code> (1.2.0) \u0DC4\u0DDD <code>npm version major</code>, \u0D89\u0DB1\u0DCA\u0DB4\u0DC3\u0DD4 <code>git push --follow-tags</code> \u0DC3\u0DC4 <code>npm publish</code>.</li><li>\u0DB4\u0DD4\u0DAF\u0DCA\u0D9C\u0DBD\u0DD2\u0D9A \u0DB7\u0DCF\u0DC0\u0DD2\u0DAD\u0DBA: <code>"publishConfig": { "access": "restricted" }</code> \u0DC3\u0DB8\u0D9F <code>npm publish</code> (\u0D9C\u0DD9\u0DC0\u0DB1 npm plan \u0D91\u0D9A\u0D9A\u0DCA), \u0DB1\u0DD0\u0DAD\u0DC4\u0DDC\u0DAD\u0DCA GitHub Packages \u0DC4\u0DDD Verdaccio \u0DC0\u0DD0\u0DB1\u0DD2 \u0DB4\u0DD4\u0DAF\u0DCA\u0D9C\u0DBD\u0DD2\u0D9A registry \u0D91\u0D9A\u0D9A\u0DCA (<code>npm publish --registry https://your-registry</code>).</li></ul>
 <div class="warn"><span><b>\u0DB8\u0DB8 \u0D9A\u0DD2\u0DC3\u0DD2\u0DC0\u0D9A\u0DCA publish \u0DC4\u0DDD push \u0D9A\u0DC5\u0DDA \u0DB1\u0DD0\u0DC4\u0DD0.</b> npm \u0DC0\u0DD9\u0DAD publish \u0D9A\u0DD2\u0DBB\u0DD3\u0DB8 \u0DC3\u0DC4 git \u0DC0\u0DD9\u0DAD push \u0D9A\u0DD2\u0DBB\u0DD3\u0DB8 \u0D94\u0DB6\u0DDA account \u0D91\u0D9A\u0DD9\u0DB1\u0DCA \u0D9A\u0DBB\u0DB1 \u0DB4\u0DCA\u200D\u0DBB\u0DC3\u0DD2\u0DAF\u0DCA\u0DB0 \u0D9A\u0DCA\u200D\u0DBB\u0DD2\u0DBA\u0DCF \u0DB1\u0DD2\u0DC3\u0DCF \u0D91\u0DB8 \u0DC0\u0DD2\u0DB0\u0DCF\u0DB1 \u0DB0\u0DCF\u0DC0\u0DB1\u0DBA \u0D9A\u0DC5 \u0DBA\u0DD4\u0DAD\u0DCA\u0DAD\u0DDA \u0D94\u0DB6\u0DBA\u0DD2.</span></div>
 
 <h3><span>\u0DB4\u0DD2\u0DBA\u0DC0\u0DBB 4 - \u0D94\u0DB6\u0DDA React project \u0D91\u0D9A\u0DDA \u0DB7\u0DCF\u0DC0\u0DD2\u0DAD\u0DBA</span></h3>
 <pre data-lang="term"><code># inside your React project
-> npm install @yourname/warehouse-map
+> npm install @axivora-mind/warehouse-map
 # start the live / demo server in a second terminal (it ships inside the package)
 > npx warehouse-map-server 5173
 Warehouse map server: http://127.0.0.1:5173/   (admin console: /viewer/console.html)</code></pre>
 <pre data-lang="js" data-file="src/App.tsx"><code>import { useState } from 'react';
-import { WarehouseView } from '@yourname/warehouse-map/react';
+import { WarehouseView } from '@axivora-mind/warehouse-map/react';
 
 export default function App() {
   const [theme, setTheme] = useState&lt;'light' | 'dark'&gt;('light');
@@ -1783,7 +1783,7 @@ docker run -d --name warehouse-map -p 5173:5173 -e API_KEY=change-me -e MODE=ext
 docker compose up -d
 docker compose logs -f</code></pre></div>
 <div class="tabpanel"><pre data-lang="bash"><code># Node.js 18 or newer must be installed
-npm install @your-org/warehouse-map
+npm install @axivora-mind/warehouse-map
 HOST=0.0.0.0 API_KEY=change-me MODE=external STATE_FILE=state/state.json npx warehouse-map-server 5173   # Linux / macOS
 
 # keep it running after you close the window (any OS)
@@ -1815,7 +1815,7 @@ pm2 save &amp;&amp; pm2 startup                      # starts again after a rebo
 <tr><td><code>GET /api/health</code></td><td><span>Uptime checks \u0DC3\u0DC4 load balancer \u0DC3\u0DB3\u0DC4\u0DCF \u0DB7\u0DCF\u0DC0\u0DD2\u0DAD\u0DCF \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1.</span></td></tr></table>
 <h3><span>\u0DBA\u0DB8\u0D9A\u0DCA \u0DC0\u0DD0\u0DBB\u0DAF\u0DD4\u0DAB\u0DDC\u0DAD\u0DCA</span></h3>
 <table><tr><th><span>\u0DB4\u0DAB\u0DD2\u0DC0\u0DD2\u0DA9\u0DBA</span></th><th><span>\u0DC0\u0DD2\u0DC3\u0DB3\u0DD4\u0DB8</span></th></tr>
-<tr><td><code>403 Forbidden ... You do not have permission to publish</code></td><td><span>\u0DB1\u0DB8 \u0DC0\u0DD9\u0DB1\u0DAD\u0DCA \u0D85\u0DBA\u0DD9\u0D9A\u0DD4\u0D9C\u0DDA. \u0D94\u0DB6\u0DDA\u0DB8 scope \u0D91\u0D9A\u0D9A\u0DCA: <code>@yourname/warehouse-map</code> \u0DC3\u0DC4 <code>--access public</code>.</span></td></tr>
+<tr><td><code>403 Forbidden ... You do not have permission to publish</code></td><td><span>\u0DB1\u0DB8 \u0DC0\u0DD9\u0DB1\u0DAD\u0DCA \u0D85\u0DBA\u0DD9\u0D9A\u0DD4\u0D9C\u0DDA. \u0D94\u0DB6\u0DDA\u0DB8 scope \u0D91\u0D9A\u0D9A\u0DCA: <code>@axivora-mind/warehouse-map</code> \u0DC3\u0DC4 <code>--access public</code>.</span></td></tr>
 <tr><td><code>You cannot publish over the previously published versions</code></td><td><span>\u0D91\u0DB8 version \u0D85\u0D82\u0D9A\u0DBA \u0DB7\u0DCF\u0DC0\u0DD2\u0DAD\u0DCF \u0DC0\u0DD3 \u0D87\u0DAD. \u0DB4\u0DC5\u0DB8\u0DD4\u0DC0 <code>npm version patch</code> \u0DB0\u0DCF\u0DC0\u0DB1\u0DBA \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1.</span></td></tr>
 <tr><td><code>EOTP</code></td><td><span>Two-factor on \u0D87\u0DAD: <code>--otp=123456</code> (\u0D94\u0DB6\u0DDA authenticator app \u0D9A\u0DDA\u0DAD\u0DBA) \u0D91\u0D9A\u0DAD\u0DD4 \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1, \u0DC4\u0DDD Automation token \u0D91\u0D9A\u0D9A\u0DCA \u0DB7\u0DCF\u0DC0\u0DD2\u0DAD\u0DCF \u0D9A\u0DBB\u0DB1\u0DCA\u0DB1.</span></td></tr>
 <tr><td><code>ERR_CONNECTION_REFUSED</code> <span>\u0DB4\u0DD2\u0DA7\u0DD4\u0DC0\u0DDA</span></td><td><span>Server \u0D91\u0D9A \u0DB0\u0DCF\u0DC0\u0DB1\u0DBA \u0DB1\u0DDC\u0DC0\u0DDA \u0DC4\u0DDD <code>baseUrl</code> \u0DC0\u0DD0\u0DBB\u0DAF\u0DD2\u0DBA\u0DD2.</span></td></tr>
@@ -1826,7 +1826,7 @@ pm2 save &amp;&amp; pm2 startup                      # starts again after a rebo
 > npm install ../warehouse-package
 # or link it, so edits show up at once
 > cd ../warehouse-package &amp;&amp; npm link
-> cd ../my-react-app &amp;&amp; npm link @yourname/warehouse-map</code></pre>
+> cd ../my-react-app &amp;&amp; npm link @axivora-mind/warehouse-map</code></pre>
 `}},examples:{id:"examples",cat:"integrate",title:{en:"Runnable examples (tested)",si:"\u0DB0\u0DCF\u0DC0\u0DB1\u0DBA \u0D9A\u0DC5 \u0DC4\u0DD0\u0D9A\u0DD2 \u0D8B\u0DAF\u0DCF\u0DC4\u0DBB\u0DAB (\u0DB4\u0DBB\u0DD3\u0D9A\u0DCA\u0DC2\u0DCF \u0D9A\u0DC5)"},html:{en:`
 
 <p>The folder <code>examples/</code> holds two complete backends. Each gives the map its three endpoints from the package's data files and moves three forklifts, so you can see Option B working before you connect your own database. Both were run here and loaded into the real map (125 bays coloured, three markers moving, "Live").</p>
