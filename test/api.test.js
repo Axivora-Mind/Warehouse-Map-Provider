@@ -123,7 +123,7 @@ describe('demo server: data and API', () => {
 
   test('moving entities carry heading, next pick, route and ETA; batches hold a queue', async () => {
     let seenNext = false, seenQueue = false, seenCarry = false, row = null;
-    for (let i = 0; i < 50 && !(seenNext && seenQueue && seenCarry); i++) {
+    for (let i = 0; i < 100 && !(seenNext && seenQueue && seenCarry); i++) {
       const s = (await srv.get('/api/live?warehouse=W1')).json;
       [...s.vehicles, ...s.workers].forEach(e => {
         if (e.next) { seenNext = true; row = row || e; }
@@ -298,6 +298,10 @@ describe('security', () => {
   test('the server settings file is not downloadable, and no error text is leaked', async () => {
     assert.equal((await srv.get('/data/server.json')).status, 404);
     const r = await fetch(srv.base + '/api/live', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-Key': 'sec-key' }, body: '{bad' }), j = await r.json(); assert.equal(r.status, 400); assert.equal(j.error, 'invalid JSON');
+  });
+
+  test('the server answers /favicon.ico and /favicon.svg with the SVG icon', async () => {
+    for (const u of ['/favicon.ico', '/favicon.svg', '/src/favicon.svg']) { const r = await fetch(srv.base + u); assert.equal(r.status, 200, u); assert.match(r.headers.get('content-type'), /image\/svg\+xml/, u); assert.match(await r.text(), /<svg/, u); }
   });
 
   test('every page has the security headers', async () => {

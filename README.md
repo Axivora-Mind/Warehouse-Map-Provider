@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="src/favicon.svg" alt="Warehouse Map logo" width="72" height="72">
+
 # Warehouse Map Provider
 
 **An embeddable live warehouse map: racks, bays, shelves and bins, roads, gates, employees, forklifts and robots.**

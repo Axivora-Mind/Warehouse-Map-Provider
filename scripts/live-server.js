@@ -675,7 +675,7 @@ function snapshotRaw(code) {
 
 /* ---------- HTTP ---------- */
 const clients = new Set();
-const mime = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.map': 'application/json; charset=utf-8' };
+const mime = { '.webmanifest': 'application/manifest+json; charset=utf-8', '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.map': 'application/json; charset=utf-8' };
 const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': CFG.security.corsOrigin, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', Vary: 'Origin' }); res.end(JSON.stringify(obj)); };
 const body = req => new Promise((ok, no) => { let b = ''; req.on('data', c => { b += c; if (b.length > CFG.security.maxBodyBytes) { req.destroy(); no(new Error('request body too large')); } }); req.on('end', () => { try { ok(b ? JSON.parse(b) : {}); } catch (e) { no(new Error('invalid JSON')); } }); });
 const binRow = c => { const l = stock.get(c); return l ? { code: l.code, warehouse: l.warehouse, rack: l.rack, bay: l.bay, shelf: l.shelf, bin: l.bin, sku: l.sku, item: l.item, qty: l.qty, capacity: l.capacity, level: levelOf(l.qty, l.capacity), sold: l.sold, returned: l.returned, adjusted: l.adjusted } : null; };
@@ -751,6 +751,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), p = url.pathname, wh = url.searchParams.get('warehouse') || whs[0].code;
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': CFG.security.corsOrigin, 'X-Content-Type-Options': 'nosniff', Vary: 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, X-Api-Key', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' }); return res.end(); }
   try {
+    if (p === '/favicon.ico' || p === '/favicon.svg') { res.writeHead(200, { ...SEC_HEADERS, 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' }); return res.end(fs.readFileSync(path.join(root, 'src', 'favicon.svg'))); }
     if (p === '/api/health') return send(res, 200, { ok: true, name: PKG.name, version: PKG.version, mode: CFG.mode, uptimeSeconds: Math.round(process.uptime()), warehouses: whs.length, apiKeyRequired: !!CFG.apiKey, persistence: !!STATE_FILE, rateLimitPerMinute: CFG.security.rateLimitPerMinute });
     if (p.startsWith('/api/')) {
       const lim = CFG.security.rateLimitPerMinute, ip = req.socket.remoteAddress || '?';

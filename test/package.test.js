@@ -39,4 +39,13 @@ describe('package files', () => {
     for (const f of ['docs/index.html', 'docs/app.js', 'docs/app.css']) assert.ok(fs.existsSync(path.join(root, f)), f + ' is missing: run  npm run docs:build');
     for (const id of ids) assert.ok(gen.pages[id].html.en.length > 50 && gen.pages[id].html.si.length > 50, id + ' is empty in a language');
   });
+
+  test('every page has the browser tab icon, and the icon file is a valid SVG', () => {
+    const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+    const svg = fs.readFileSync(path.join(root, 'src', 'favicon.svg'), 'utf8'); assert.match(svg, /^<svg[^>]*viewBox/); assert.ok(svg.includes('</svg>'));
+    for (const f of ['docs/index.html', 'viewer/index.html', 'viewer/console.html', 'viewer/selftest.html', 'designer/index.html']) {
+      const h = fs.readFileSync(path.join(root, f), 'utf8'); assert.match(h, /rel="icon" href="(\.\.\/)?src\/favicon\.svg"/, f + ' has no icon'); assert.match(h, /name="theme-color"/, f);
+    }
+    const m = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'site.webmanifest'), 'utf8')); assert.equal(m.icons[0].type, 'image/svg+xml'); assert.equal(m.theme_color, '#1a73e8');
+  });
 });
