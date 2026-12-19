@@ -24,7 +24,7 @@ Click a forklift, robot or employee: a blue route line with numbered stops and a
 
 - **Voice:** spoken directions work after the first tap (the card says so until then); woman or man voice (`voiceGender`), first settings from `ui` / `uiByWarehouse` in `data/server.json`.
 
-- **Deploy:** `Dockerfile`, `docker-compose.yml`, and `.github/workflows/publish.yml` (push a `v*` tag and GitHub publishes to npm after the tests). See the documentation page "Install as an npm package", steps 3c and 5.
+- **Deploy:** `Dockerfile`, `docker-compose.yml`.
 
 - **Order and batch numbers:** every pick has `orderNo`; a unit with 2+ picks has a batch number (`batch: { no, size, done }`, `BT-0007`), shown in the tooltip, click card, pick card, drive card and the `picked` package; pass `order` when you create picks and `batch` when you assign them. `show.batchNumbers` hides them. 51 show variables.
 

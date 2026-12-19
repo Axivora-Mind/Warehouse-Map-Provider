@@ -11,8 +11,6 @@ Plain JavaScript, no dependencies. React component, TypeScript types and a Node.
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-188038)
 ![tests](https://img.shields.io/badge/tests-35%20node%20%2B%2059%20browser-1a73e8)
 ![license](https://img.shields.io/badge/license-MIT-blue)
-<!-- After you publish, add:  [![npm](https://img.shields.io/npm/v/@axivora-mind/warehouse-map)](https://www.npmjs.com/package/@axivora-mind/warehouse-map)
-     and the CI badge:        [![CI](https://github.com/Axivora-Mind/Warehouse-Map-Provider/actions/workflows/ci.yml/badge.svg)](https://github.com/Axivora-Mind/Warehouse-Map-Provider/actions) -->
 
 <img src="docs/images/overview-light.jpg" alt="The warehouse map in light mode" width="860">
 
@@ -138,28 +136,12 @@ docker run -d -p 5173:5173 -e API_KEY=change-me -e MODE=external -e CORS_ORIGIN=
 ```
 
 `docker-compose.yml` is included. Behind nginx with https, with an API key, and with the settings in `data/server.json` (voice, camera, saved state), see the documentation page **Install as an npm package** (steps 3c and 5).
-Pushing a tag such as `v1.2.0` makes GitHub publish to npm after the tests pass ([`.github/workflows/publish.yml`](.github/workflows/publish.yml)).
+There are no GitHub Actions workflows (no builds on GitHub, so no build minutes to pay for): run `npm run validate` and `npm test` yourself, then `npm publish --access public`.
 
 ## Security
 
 The package was reviewed and tested with real attacks (path traversal, wrong keys, oversized and malformed bodies, hostile text in every live field). Built in: public folders only, API key for every write (constant-time compare), no listening on the network without a key, request and unit limits, a Content-Security-Policy and other headers, escaping of all text, no runtime dependencies (`npm audit`: 0), Docker image runs as a non-root user.
 For real data set `API_KEY`, `PROTECT_READS=1`, `CORS_ORIGIN`, `HIDE_PHONES=1` and put the server behind https. Details: the documentation page **Server settings**, section *Security*. Report problems privately to the maintainers, see [`SECURITY.md`](SECURITY.md).
-
-## Install from GitHub Packages
-
-Publishing a **Release** (Releases, Draft a new release, Publish) runs two workflows: [`publish-github.yml`](.github/workflows/publish-github.yml) puts the npm package into GitHub Packages and [`docker-github.yml`](.github/workflows/docker-github.yml) puts the Docker image into the Container Registry. You do not need to create a token for this.
-
-```bash
-# the package (a GitHub token with read:packages is needed to install, even for a public package)
-echo "@axivora-mind:registry=https://npm.pkg.github.com" >> .npmrc
-echo "//npm.pkg.github.com/:_authToken=YOUR_TOKEN" >> .npmrc      # keep .npmrc out of git
-npm install @axivora-mind/warehouse-map
-
-# the Docker image
-docker run -p 5173:5173 -e API_KEY=change-me ghcr.io/axivora-mind/warehouse-map:latest
-```
-
-For a package that anybody can install without a token, publish to npmjs.com as well (see the documentation, step 3b / 3c).
 
 ## Project layout
 
@@ -188,7 +170,7 @@ Open `/viewer/selftest.html` while the server runs for the 59 browser checks. `n
 
 | What | Where | How |
 |---|---|---|
-| **Documentation + designer** (static, free) | GitHub Pages: `https://axivora-mind.github.io/Warehouse-Map-Provider/` | Settings, Pages, Source: **GitHub Actions**. [`pages.yml`](.github/workflows/pages.yml) publishes `docs/` and `designer/` on every push to `main`. (A private repository needs a paid GitHub plan for Pages.) |
+| **Documentation + designer** (static) | any static host (GitHub Pages, Netlify, Cloudflare Pages ...) | upload the `docs/`, `designer/`, `src/` and `data/` folders; the documentation also runs locally at `/docs/` (`npm start`). |
 | **The whole app** (live map, server, designer, docs) | [Render](https://render.com), free plan | New, **Blueprint**, pick this repository. [`render.yaml`](render.yaml) builds the `Dockerfile`, makes an `API_KEY` for you and checks `/api/health`. The free plan sleeps when idle (the first request after a pause is slow). |
 | **Your own server** | any VPS | `docker compose up -d` behind nginx and https (see the documentation, step 5). |
 
