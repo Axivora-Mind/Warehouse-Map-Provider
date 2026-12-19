@@ -34,7 +34,8 @@
     "Dockerfile",
     "docker-compose.yml",
     "SECURITY.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "main": "src/warehouse-map.js",
   "types": "types/index.d.ts",

@@ -10,12 +10,22 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
+      - name: Skip when there is no NPM_TOKEN secret
+        if: ${{ env.NPM_TOKEN == '' }}
+        run: echo "NPM_TOKEN is not set: nothing is published to npmjs.com (GitHub Packages has its own workflow)."
       - uses: actions/checkout@v4
+        if: ${{ env.NPM_TOKEN != '' }}
       - uses: actions/setup-node@v4
+        if: ${{ env.NPM_TOKEN != '' }}
         with: { node-version: 20, registry-url: 'https://registry.npmjs.org' }
       - run: npm run validate
+        if: ${{ env.NPM_TOKEN != '' }}
       - run: npm test
+        if: ${{ env.NPM_TOKEN != '' }}
       - run: npm publish --access public --provenance
+        if: ${{ env.NPM_TOKEN != '' }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
